@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeatSync Studio v1.3 — AI Kinetic Caption & SRT Generator</title>
+  <title>BeatSync Studio v1.4 — AI Kinetic Caption & SRT Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @keyframes popIn {
@@ -37,9 +37,15 @@
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">BeatSync <span class="text-violet-400">Studio</span></h1>
         <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">AI hook writer, beat multipliers, live spacebar sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.</p>
       </div>
-      <div class="flex items-center gap-1.5 text-[11px] sm:text-xs">
-        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">v1.3</span>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
+        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">v1.4</span>
         <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">BYO Free Gemini Key</span>
+        <button
+          id="openProBtn"
+          class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-medium transition cursor-pointer"
+        >
+          Pro &amp; Support
+        </button>
       </div>
     </header>
 
@@ -280,6 +286,61 @@ The way I wanna [2]</textarea>
       </div>
       <pre id="srtOutput" class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-emerald-400 font-mono overflow-x-auto max-h-40 sm:max-h-56"></pre>
     </section>
+  </div>
+
+  <!-- Pro & Support Modal -->
+  <div id="proModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">BeatSync Studio <span class="text-violet-400">Pro</span></h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Keep the core tool free—upgrade or support future updates.</p>
+        </div>
+        <button id="closeProBtn" class="text-zinc-400 hover:text-white text-xl leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 space-y-1.5">
+          <div class="font-semibold text-zinc-200">Free</div>
+          <div class="text-lg font-bold text-white">$0</div>
+          <ul class="text-zinc-400 space-y-1 text-[11px]">
+            <li>• BYO Gemini key</li>
+            <li>• Beat multipliers <code>[n]</code></li>
+            <li>• Live audio sync</li>
+            <li>• .SRT / .VTT / .JSON</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-violet-950/30 border border-violet-500/40 p-3 space-y-1.5">
+          <div class="font-semibold text-violet-300">Pro (Early Access)</div>
+          <div class="text-lg font-bold text-white">$9 <span class="text-[11px] font-normal text-zinc-400">/ one-time</span></div>
+          <ul class="text-zinc-300 space-y-1 text-[11px]">
+            <li>• Custom font presets</li>
+            <li>• Auto-export to CapCut</li>
+            <li>• Cloud project saves</li>
+            <li>• Priority updates</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <a
+          id="globalPayLink"
+          href="https://YOUR-PADDLE-OR-RAZORPAY-LINK"
+          target="_blank"
+          rel="noopener"
+          class="block w-full text-center bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold py-2.5 rounded-xl transition"
+        >
+          Unlock Pro (Global Card / Apple Pay)
+        </a>
+        <button
+          id="copyUpiBtn"
+          class="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium py-2.5 rounded-xl transition cursor-pointer"
+        >
+          Support via UPI (India) — Copy UPI ID
+        </button>
+        <p id="upiFeedback" class="text-[10px] text-center text-emerald-400 hidden">UPI ID copied!</p>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -680,9 +741,40 @@ Rules:
       }
     });
 
-    exportSrtBtn.addEventListener('click', () => downloadFile(generateSrt(), 'beatsync-captions.srt', 'text/plain;charset=utf-8'));
+    exportSrtBtn.addEventListener('click', () => downloadFile(generateSrt(), 'beatsync-captions.srt', 'application/x-subrip'));
     exportVttBtn.addEventListener('click', () => downloadFile(generateVtt(), 'beatsync-captions.vtt', 'text/vtt;charset=utf-8'));
     exportJsonBtn.addEventListener('click', () => downloadFile(generateJson(), 'beatsync-timeline.json', 'application/json;charset=utf-8'));
+
+    // Pro & UPI Modal controls
+    const proModal = document.getElementById('proModal');
+    const openProBtn = document.getElementById('openProBtn');
+    const closeProBtn = document.getElementById('closeProBtn');
+    const copyUpiBtn = document.getElementById('copyUpiBtn');
+    const upiFeedback = document.getElementById('upiFeedback');
+
+    const toggleProModal = (show) => {
+      proModal.classList.toggle('hidden', !show);
+      proModal.classList.toggle('flex', show);
+    };
+
+    openProBtn?.addEventListener('click', () => toggleProModal(true));
+    closeProBtn?.addEventListener('click', () => toggleProModal(false));
+    proModal?.addEventListener('click', (e) => {
+      if (e.target === proModal) toggleProModal(false);
+    });
+
+    copyUpiBtn?.addEventListener('click', async () => {
+      const upiId = 'YOUR_UPI_ID@okaxis';
+      try {
+        await navigator.clipboard.writeText(upiId);
+        upiFeedback.textContent = `Copied ${upiId}`;
+        upiFeedback.classList.remove('hidden');
+        setTimeout(() => upiFeedback.classList.add('hidden'), 2500);
+      } catch {
+        upiFeedback.textContent = `UPI ID: ${upiId}`;
+        upiFeedback.classList.remove('hidden');
+      }
+    });
 
     playBtn.addEventListener('click', playPreview);
     [scriptInput, bpmInput, beatsPerCue, styleSelect, splitMode].forEach(el => {
