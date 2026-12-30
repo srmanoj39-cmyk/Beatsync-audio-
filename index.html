@@ -1,11 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site-theme="cyber">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeatSync Studio v1.5 — AI Kinetic Caption & SRT Generator</title>
+  <title>BeatSync Studio v1.6 — AI Kinetic Caption & SRT Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root,
+    :root[data-site-theme="cyber"] {
+      --bg-canvas: #05050a;
+      --bg-surface: rgba(15, 16, 26, 0.72);
+      --bg-surface-strong: rgba(10, 11, 18, 0.92);
+      --bg-input: rgba(19, 20, 34, 0.92);
+      --bg-subtle: rgba(39, 39, 58, 0.65);
+      --border-hairline: rgba(168, 85, 247, 0.22);
+      --border-card: rgba(255, 255, 255, 0.09);
+      --text-primary: #f5f3ff;
+      --text-secondary: #a1a1bd;
+      --text-muted: #71718a;
+      --accent-start: #8b5cf6;
+      --accent-end: #ec4899;
+      --glow-a: rgba(139, 92, 246, 0.26);
+      --glow-b: rgba(236, 72, 153, 0.18);
+      --scroll-thumb: #3b2d5e;
+      --scroll-thumb-hover: #5b4391;
+    }
+
+    :root[data-site-theme="daylight"] {
+      --bg-canvas: #f4f5f8;
+      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-surface-strong: rgba(255, 255, 255, 0.98);
+      --bg-input: rgba(248, 249, 252, 0.96);
+      --bg-subtle: rgba(228, 231, 239, 0.8);
+      --border-hairline: rgba(109, 40, 217, 0.18);
+      --border-card: rgba(15, 23, 42, 0.1);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-start: #7c3aed;
+      --accent-end: #db2777;
+      --glow-a: rgba(124, 58, 237, 0.12);
+      --glow-b: rgba(219, 39, 119, 0.08);
+      --scroll-thumb: #cbd5e1;
+      --scroll-thumb-hover: #94a3b8;
+    }
+
     /* Kinetic word entrance */
     @keyframes popIn {
       0% { transform: scale(0.76) translateY(14px); opacity: 0; filter: blur(4px); }
@@ -31,11 +70,11 @@
 
     /* Beat glow pulse on preview stage */
     @keyframes stagePulse {
-      0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.45), 0 25px 50px -12px rgba(0,0,0,0.7); }
-      100% { box-shadow: 0 0 0 18px rgba(139, 92, 246, 0), 0 25px 50px -12px rgba(0,0,0,0.7); }
+      0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.5), 0 25px 50px -12px rgba(0,0,0,0.65); }
+      100% { box-shadow: 0 0 0 20px rgba(236, 72, 153, 0), 0 25px 50px -12px rgba(0,0,0,0.65); }
     }
     .stage-pulse {
-      animation: stagePulse 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: stagePulse 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Modal smooth scale-in */
@@ -66,7 +105,7 @@
 
     /* Stage themes */
     #stage[data-theme="dark"] {
-      background: radial-gradient(circle at 50% 42%, #18181b 0%, #050507 65%, #000000 100%);
+      background: radial-gradient(circle at 50% 42%, #1d1433 0%, #07060d 65%, #000000 100%);
       color: #ffffff;
     }
     #stage[data-theme="light"] {
@@ -74,33 +113,75 @@
       color: #09090b;
     }
     #stage[data-theme="violet"] {
-      background: radial-gradient(circle at 20% 20%, #5b21b6 0%, #09090b 52%, #86198f 100%);
+      background: radial-gradient(circle at 20% 20%, #6d28d9 0%, #09090b 52%, #be185d 100%);
       color: #ffffff;
     }
 
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans selection:bg-violet-500 selection:text-white antialiased">
+<body
+  class="min-h-screen font-sans antialiased selection:bg-violet-500 selection:text-white transition-colors duration-300 relative overflow-x-hidden"
+  style="background: var(--bg-canvas); color: var(--text-primary);"
+>
+  <!-- Ambient Cyber Beat / Daylight Aurora Glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+    <div
+      class="absolute -top-32 -left-24 w-96 h-96 rounded-full blur-3xl transition-colors duration-500"
+      style="background: var(--glow-a);"
+    ></div>
+    <div
+      class="absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full blur-3xl transition-colors duration-500"
+      style="background: var(--glow-b);"
+    ></div>
+  </div>
+
   <div class="max-w-5xl mx-auto px-3 py-4 sm:px-4 sm:py-8">
     <!-- Header -->
-    <header class="fade-up flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-800/80 pb-4 mb-4 sm:pb-5 sm:mb-7">
+    <header
+      class="fade-up flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-3.5 sm:px-5 sm:py-4 mb-4 sm:mb-7 backdrop-blur-xl transition-colors duration-300"
+      style="background: var(--bg-surface); border: 1px solid var(--border-card);"
+    >
       <div>
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
-          <span>BeatSync <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400">Studio</span></span>
+          <span>
+            BeatSync
+            <span
+              class="text-transparent bg-clip-text"
+              style="background-image: linear-gradient(90deg, var(--accent-start), var(--accent-end));"
+            >
+              Studio
+            </span>
+          </span>
         </h1>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">AI hook writer, beat multipliers, live audio sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.</p>
+        <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+          AI hook writer, beat multipliers, live audio sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.
+        </p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
-        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 ring-1 ring-white/5">v1.5</span>
-        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">BYO Free Key</span>
+        <span
+          class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium"
+          style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-secondary);"
+        >
+          v1.6 · Cyber Beat
+        </span>
+        <button
+          id="siteThemeToggle"
+          type="button"
+          class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-medium cursor-pointer"
+          style="background: var(--bg-input); border: 1px solid var(--border-hairline); color: var(--text-primary);"
+          title="Switch between Cyber Beat and Creator Daylight"
+        >
+          Creator Daylight
+        </button>
         <button
           id="openProBtn"
-          class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-medium cursor-pointer shadow-sm shadow-emerald-950"
+          type="button"
+          class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 font-medium cursor-pointer"
         >
           Pro &amp; Support
         </button>
@@ -109,15 +190,22 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
       <!-- Left Column: Controls -->
-      <section class="fade-up delay-1 space-y-3.5 sm:space-y-4 bg-zinc-900/60 border border-zinc-800/90 ring-1 ring-white/5 rounded-2xl p-3.5 sm:p-5 shadow-xl shadow-black/30">
+      <section
+        class="fade-up delay-1 space-y-3.5 sm:space-y-4 rounded-2xl p-3.5 sm:p-5 shadow-xl backdrop-blur-xl transition-colors duration-300"
+        style="background: var(--bg-surface); border: 1px solid var(--border-card);"
+      >
 
         <!-- AI Hook / Script Generator Panel -->
-        <div class="rounded-xl bg-zinc-950/90 border border-violet-500/30 ring-1 ring-violet-500/10 p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+        <div
+          class="rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3 transition-colors duration-300"
+          style="background: var(--bg-surface-strong); border: 1px solid var(--border-hairline);"
+        >
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-semibold text-violet-300 uppercase tracking-wider">AI Hook / Lyric Generator</span>
+            <span class="text-[11px] sm:text-xs font-semibold text-violet-400 uppercase tracking-wider">AI Hook / Lyric Generator</span>
             <select
               id="aiModelSelect"
-              class="rounded-lg bg-zinc-900 border border-zinc-700/80 px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-violet-500 transition-colors"
+              class="rounded-lg px-2 py-1 text-[11px] focus:outline-none focus:border-violet-500 transition-colors"
+              style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
             >
               <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Free)</option>
               <option value="gemini-4-hydrogen">gemini-4-hydrogen (Free)</option>
@@ -129,30 +217,33 @@
               id="geminiKeyInput"
               type="password"
               placeholder="Paste free Google AI Studio key..."
-              class="w-full rounded-lg bg-zinc-900/90 border border-zinc-700/80 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
+              class="w-full rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
+              style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
             />
             <input
               id="aiTopicInput"
               type="text"
               placeholder="Topic (e.g. gym edit, tech tip)..."
-              class="w-full rounded-lg bg-zinc-900/90 border border-zinc-700/80 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
+              class="w-full rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
+              style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
             />
           </div>
           <div class="flex items-center gap-2">
             <button
               id="aiGenerateBtn"
-              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg cursor-pointer shadow-md shadow-violet-950/50"
+              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg cursor-pointer shadow-md shadow-violet-950/40"
             >
               Generate Lines
             </button>
             <button
               id="saveKeyBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg cursor-pointer"
+              class="text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg cursor-pointer"
+              style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-primary);"
             >
               Save Key
             </button>
           </div>
-          <p id="aiStatus" class="text-[10px] sm:text-[11px] text-zinc-500 leading-snug">
+          <p id="aiStatus" class="text-[10px] sm:text-[11px] leading-snug" style="color: var(--text-muted);">
             Key stays locally in your browser. Free at <code>aistudio.google.com</code>.
           </p>
         </div>
@@ -160,16 +251,17 @@
         <!-- 1. Script -->
         <div class="space-y-1.5">
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">1</span>
-            <label for="scriptInput" class="text-xs sm:text-sm font-semibold text-zinc-200">Script or Lyrics</label>
+            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-400 text-[10px] font-bold flex items-center justify-center">1</span>
+            <label for="scriptInput" class="text-xs sm:text-sm font-semibold">Script or Lyrics</label>
           </div>
-          <p class="text-[11px] text-zinc-400">
-            Optional beat multipliers: <code class="text-violet-300">Went high [2]</code> or <code class="text-violet-300">Flash [0.5]</code>.
+          <p class="text-[11px]" style="color: var(--text-secondary);">
+            Optional beat multipliers: <code class="text-violet-400">Went high [2]</code> or <code class="text-violet-400">Flash [0.5]</code>.
           </p>
           <textarea
             id="scriptInput"
             rows="4"
-            class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
+            class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
+            style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
             placeholder="Paste your hook or lyrics..."
           >Went high [2]
 Went low [1]
@@ -181,26 +273,28 @@ The way I wanna [2]</textarea>
         <!-- 2. Timing & Style -->
         <div class="space-y-2.5 pt-1">
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">2</span>
-            <span class="text-xs sm:text-sm font-semibold text-zinc-200">Timing &amp; Theme</span>
+            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-400 text-[10px] font-bold flex items-center justify-center">2</span>
+            <span class="text-xs sm:text-sm font-semibold">Timing &amp; Theme</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
             <div>
-              <label for="bpmInput" class="block text-[11px] font-medium text-zinc-400 mb-1">Tempo (BPM)</label>
+              <label for="bpmInput" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Tempo (BPM)</label>
               <input
                 id="bpmInput"
                 type="number"
                 min="40"
                 max="220"
                 value="120"
-                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                class="w-full rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
               />
             </div>
             <div>
-              <label for="beatsPerCue" class="block text-[11px] font-medium text-zinc-400 mb-1">Default Beats</label>
+              <label for="beatsPerCue" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Default Beats</label>
               <select
                 id="beatsPerCue"
-                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                class="w-full rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
               >
                 <option value="0.5">0.5 Beat (Fast)</option>
                 <option value="1" selected>1 Beat (Punchy)</option>
@@ -209,10 +303,11 @@ The way I wanna [2]</textarea>
               </select>
             </div>
             <div>
-              <label for="styleSelect" class="block text-[11px] font-medium text-zinc-400 mb-1">Visual Theme</label>
+              <label for="styleSelect" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Stage Theme</label>
               <select
                 id="styleSelect"
-                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                class="w-full rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
               >
                 <option value="dark">Obsidian Neon</option>
                 <option value="light">Clean White</option>
@@ -220,10 +315,11 @@ The way I wanna [2]</textarea>
               </select>
             </div>
             <div>
-              <label for="splitMode" class="block text-[11px] font-medium text-zinc-400 mb-1">Split Mode</label>
+              <label for="splitMode" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Split Mode</label>
               <select
                 id="splitMode"
-                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                class="w-full rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
               >
                 <option value="line" selected>By Line ([n])</option>
                 <option value="word">Word by Word</option>
@@ -233,11 +329,14 @@ The way I wanna [2]</textarea>
         </div>
 
         <!-- 3. Audio Upload & Spacebar Sync -->
-        <div class="rounded-xl bg-zinc-950/90 border border-zinc-800 ring-1 ring-white/5 p-3 sm:p-4 space-y-2.5">
+        <div
+          class="rounded-xl p-3 sm:p-4 space-y-2.5 transition-colors duration-300"
+          style="background: var(--bg-surface-strong); border: 1px solid var(--border-card);"
+        >
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">3</span>
-              <label for="audioUpload" class="text-[11px] sm:text-xs font-semibold text-zinc-200 uppercase tracking-wider">Audio &amp; Live Sync</label>
+              <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-400 text-[10px] font-bold flex items-center justify-center">3</span>
+              <label for="audioUpload" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Audio &amp; Live Sync</label>
             </div>
             <span id="syncModeBadge" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 transition-colors">
               Mode: BPM
@@ -247,7 +346,8 @@ The way I wanna [2]</textarea>
             id="audioUpload"
             type="file"
             accept="audio/*"
-            class="block w-full text-[11px] text-zinc-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-medium file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700 cursor-pointer transition"
+            class="block w-full text-[11px] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-medium cursor-pointer transition"
+            style="color: var(--text-secondary);"
           />
           <audio id="audioPlayer" controls class="w-full h-8 sm:h-9 hidden"></audio>
 
@@ -268,17 +368,18 @@ The way I wanna [2]</textarea>
             </button>
             <button
               id="clearSyncBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer hidden"
+              class="text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer hidden"
+              style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-primary);"
             >
               Reset
             </button>
           </div>
-          <p id="syncStatus" class="text-[10px] sm:text-[11px] text-zinc-500 leading-snug">
+          <p id="syncStatus" class="text-[10px] sm:text-[11px] leading-snug" style="color: var(--text-muted);">
             Upload audio to record exact timestamps with Spacebar or Mark Cue.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-secondary);">
           <label class="flex items-center gap-2 select-none cursor-pointer">
             <input id="clickToggle" type="checkbox" checked class="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500" />
             <span>Metronome click</span>
@@ -292,19 +393,21 @@ The way I wanna [2]</textarea>
         <!-- 4. Preview & Export -->
         <div class="space-y-2 pt-0.5">
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">4</span>
-            <span class="text-xs sm:text-sm font-semibold text-zinc-200">Preview &amp; Export</span>
+            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-400 text-[10px] font-bold flex items-center justify-center">4</span>
+            <span class="text-xs sm:text-sm font-semibold">Preview &amp; Export</span>
           </div>
           <div class="flex flex-wrap gap-2">
             <button
               id="playBtn"
-              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl cursor-pointer shadow-md shadow-violet-950/60"
+              class="flex-1 text-white font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl cursor-pointer shadow-md"
+              style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));"
             >
               Play Preview
             </button>
             <button
               id="tapBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-100 font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3.5 rounded-xl cursor-pointer"
+              class="font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3.5 rounded-xl cursor-pointer"
+              style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-primary);"
             >
               Tap BPM
             </button>
@@ -324,7 +427,8 @@ The way I wanna [2]</textarea>
             </button>
             <button
               id="exportJsonBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-100 font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl cursor-pointer"
+              class="font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl cursor-pointer"
+              style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-primary);"
             >
               .JSON
             </button>
@@ -333,13 +437,15 @@ The way I wanna [2]</textarea>
       </section>
 
       <!-- Right Column: Sticky Live 9:16 Kinetic Preview -->
-      <section class="fade-up delay-2 lg:sticky lg:top-6 flex flex-col items-center justify-center bg-zinc-900/40 border border-zinc-800/90 ring-1 ring-white/5 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/30">
+      <section
+        class="fade-up delay-2 lg:sticky lg:top-6 flex flex-col items-center justify-center rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur-xl transition-colors duration-300"
+        style="background: var(--bg-surface); border: 1px solid var(--border-card);"
+      >
         <div
           id="stage"
           data-theme="dark"
           class="w-full max-w-[208px] sm:max-w-[270px] aspect-[9/16] rounded-2xl sm:rounded-3xl border border-zinc-700/90 flex flex-col items-center justify-center p-4 sm:p-6 text-center shadow-2xl relative overflow-hidden transition-colors duration-300"
         >
-          <!-- Reels safe-zone guide -->
           <div id="safeZoneOverlay" class="pointer-events-none absolute inset-x-3 top-8 bottom-16 border border-dashed border-white/15 rounded-xl transition-opacity duration-200"></div>
 
           <span class="absolute top-3 sm:top-4 text-[9px] sm:text-[10px] uppercase tracking-widest opacity-60">9:16 Reel Preview</span>
@@ -350,44 +456,58 @@ The way I wanna [2]</textarea>
             0.00s
           </div>
 
-          <!-- Animated beat progress bar -->
           <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
-            <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-violet-400 to-fuchsia-400"></div>
+            <div
+              id="progressBar"
+              class="h-full w-0"
+              style="background: linear-gradient(90deg, var(--accent-start), var(--accent-end));"
+            ></div>
           </div>
         </div>
       </section>
     </div>
 
     <!-- Output Preview -->
-    <section class="fade-up delay-3 mt-4 sm:mt-6 bg-zinc-900/60 border border-zinc-800/90 ring-1 ring-white/5 rounded-2xl p-3.5 sm:p-5">
+    <section
+      class="fade-up delay-3 mt-4 sm:mt-6 rounded-2xl p-3.5 sm:p-5 backdrop-blur-xl transition-colors duration-300"
+      style="background: var(--bg-surface); border: 1px solid var(--border-card);"
+    >
       <div class="flex items-center justify-between mb-2 sm:mb-3">
-        <h2 class="text-xs sm:text-sm font-semibold text-zinc-200">Generated SRT Preview</h2>
-        <span id="cueCount" class="text-[11px] sm:text-xs text-zinc-400">0 cues</span>
+        <h2 class="text-xs sm:text-sm font-semibold">Generated SRT Preview</h2>
+        <span id="cueCount" class="text-[11px] sm:text-xs" style="color: var(--text-secondary);">0 cues</span>
       </div>
-      <pre id="srtOutput" class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-emerald-400 font-mono overflow-x-auto max-h-40 sm:max-h-56"></pre>
+      <pre
+        id="srtOutput"
+        class="rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-emerald-400 font-mono overflow-x-auto max-h-40 sm:max-h-56"
+        style="background: var(--bg-surface-strong); border: 1px solid var(--border-card);"
+      ></pre>
     </section>
 
-    <footer class="mt-6 pb-2 text-center text-[11px] text-zinc-500">
-      BeatSync Studio v1.5 · Built for short-form creators · Runs locally in your browser
+    <footer class="mt-6 pb-2 text-center text-[11px]" style="color: var(--text-muted);">
+      BeatSync Studio v1.6 · Cyber Beat &amp; Daylight UI · Runs locally in your browser
     </footer>
   </div>
 
   <!-- Pro & Support Modal -->
   <div id="proModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div id="proModalCard" class="w-full max-w-md bg-zinc-900 border border-zinc-800 ring-1 ring-white/10 rounded-2xl p-5 shadow-2xl space-y-4">
+    <div
+      id="proModalCard"
+      class="w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4"
+      style="background: var(--bg-surface-strong); border: 1px solid var(--border-card); color: var(--text-primary);"
+    >
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-lg font-bold text-white">BeatSync Studio <span class="text-violet-400">Pro</span></h3>
-          <p class="text-xs text-zinc-400 mt-0.5">Keep the core tool free—upgrade or support future updates.</p>
+          <h3 class="text-lg font-bold">BeatSync Studio <span class="text-violet-400">Pro</span></h3>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Keep the core tool free—upgrade or support future updates.</p>
         </div>
-        <button id="closeProBtn" class="text-zinc-400 hover:text-white text-xl leading-none px-1 cursor-pointer">&times;</button>
+        <button id="closeProBtn" class="text-xl leading-none px-1 cursor-pointer" style="color: var(--text-secondary);">&times;</button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 space-y-1.5">
-          <div class="font-semibold text-zinc-200">Free</div>
-          <div class="text-lg font-bold text-white">$0</div>
-          <ul class="text-zinc-400 space-y-1 text-[11px]">
+        <div class="rounded-xl p-3 space-y-1.5" style="background: var(--bg-input); border: 1px solid var(--border-card);">
+          <div class="font-semibold">Free</div>
+          <div class="text-lg font-bold">$0</div>
+          <ul class="space-y-1 text-[11px]" style="color: var(--text-secondary);">
             <li>• BYO Gemini key</li>
             <li>• Beat multipliers <code>[n]</code></li>
             <li>• Live audio sync</li>
@@ -395,9 +515,9 @@ The way I wanna [2]</textarea>
           </ul>
         </div>
         <div class="rounded-xl bg-violet-950/30 border border-violet-500/40 p-3 space-y-1.5">
-          <div class="font-semibold text-violet-300">Pro (Early Access)</div>
-          <div class="text-lg font-bold text-white">$9 <span class="text-[11px] font-normal text-zinc-400">/ one-time</span></div>
-          <ul class="text-zinc-300 space-y-1 text-[11px]">
+          <div class="font-semibold text-violet-400">Pro (Early Access)</div>
+          <div class="text-lg font-bold">$9 <span class="text-[11px] font-normal" style="color: var(--text-secondary);">/ one-time</span></div>
+          <ul class="space-y-1 text-[11px]" style="color: var(--text-secondary);">
             <li>• Custom font presets</li>
             <li>• Auto-export to CapCut</li>
             <li>• Cloud project saves</li>
@@ -412,13 +532,15 @@ The way I wanna [2]</textarea>
           href="https://YOUR-PADDLE-OR-RAZORPAY-LINK"
           target="_blank"
           rel="noopener"
-          class="btn-motion block w-full text-center bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold py-2.5 rounded-xl shadow-md shadow-violet-950/50"
+          class="btn-motion block w-full text-center text-white text-xs font-semibold py-2.5 rounded-xl shadow-md"
+          style="background: linear-gradient(135deg, var(--accent-start), var(--accent-end));"
         >
           Unlock Pro (Global Card / Apple Pay)
         </a>
         <button
           id="copyUpiBtn"
-          class="w-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-100 text-xs font-medium py-2.5 rounded-xl cursor-pointer"
+          class="w-full text-xs font-medium py-2.5 rounded-xl cursor-pointer"
+          style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-primary);"
         >
           Support via UPI (India) — Copy UPI ID
         </button>
@@ -428,6 +550,19 @@ The way I wanna [2]</textarea>
   </div>
 
   <script>
+    const siteThemeToggle = document.getElementById('siteThemeToggle');
+    const applySiteTheme = (theme) => {
+      document.documentElement.dataset.siteTheme = theme;
+      localStorage.setItem('beatsync_site_theme', theme);
+      siteThemeToggle.textContent = theme === 'cyber' ? 'Creator Daylight' : 'Cyber Beat';
+    };
+    const savedTheme = localStorage.getItem('beatsync_site_theme') || 'cyber';
+    applySiteTheme(savedTheme);
+    siteThemeToggle.addEventListener('click', () => {
+      const next = document.documentElement.dataset.siteTheme === 'cyber' ? 'daylight' : 'cyber';
+      applySiteTheme(next);
+    });
+
     const geminiKeyInput = document.getElementById('geminiKeyInput');
     const aiModelSelect = document.getElementById('aiModelSelect');
     const aiTopicInput = document.getElementById('aiTopicInput');
@@ -674,7 +809,7 @@ Rules:
       cueCount.textContent = `${timeline.length} cue${timeline.length === 1 ? '' : 's'}`;
       if (recordedCues.length > 0) {
         syncModeBadge.textContent = 'Mode: Audio Sync';
-        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 transition-colors';
+        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 transition-colors';
         clearSyncBtn.classList.remove('hidden');
         timingBadge.textContent = `${timeline.length} synced`;
       } else {
