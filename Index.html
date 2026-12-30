@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatSync Studio v1.3 — AI Kinetic Caption & SRT Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.75) translateY(12px); opacity: 0; }
+      60% { transform: scale(1.06) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .kinetic-word {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #stage[data-theme="dark"] {
+      background: #000000;
+      color: #ffffff;
+    }
+    #stage[data-theme="light"] {
+      background: #ffffff;
+      color: #09090b;
+    }
+    #stage[data-theme="violet"] {
+      background: linear-gradient(135deg, #4c1d95 0%, #09090b 52%, #701a75 100%);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans selection:bg-violet-500 selection:text-white">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6 mb-8">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">BeatSync <span class="text-violet-400">Studio</span></h1>
+        <p class="text-sm text-zinc-400 mt-1">AI hook writer, beat multipliers, live spacebar sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">v1.3</span>
+        <span class="px-2.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">BYO Free Gemini Key</span>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Left Column: Controls -->
+      <section class="space-y-5 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5">
+
+        <!-- AI Hook / Script Generator Panel -->
+        <div class="rounded-xl bg-zinc-950 border border-violet-500/30 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-violet-300 uppercase tracking-wider">AI Hook / Lyric Generator</span>
+            <select
+              id="aiModelSelect"
+              class="rounded-lg bg-zinc-900 border border-zinc-800 px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-violet-500"
+            >
+              <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Free)</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Free)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              id="geminiKeyInput"
+              type="password"
+              placeholder="Paste free Google AI Studio key..."
+              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+            />
+            <input
+              id="aiTopicInput"
+              type="text"
+              placeholder="Topic (e.g. gym edit, tech tip)..."
+              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="aiGenerateBtn"
+              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer"
+            >
+              Generate Beat-Ready Lines
+            </button>
+            <button
+              id="saveKeyBtn"
+              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer"
+            >
+              Save Key
+            </button>
+          </div>
+          <p id="aiStatus" class="text-[11px] text-zinc-500">
+            Key stays locally in your browser. Get one free at <code>aistudio.google.com</code> (no card needed).
+          </p>
+        </div>
+
+        <div>
+          <label for="scriptInput" class="block text-sm font-medium text-zinc-200 mb-1.5">
+            Script or Lyrics
+          </label>
+          <p class="text-xs text-zinc-400 mb-2">
+            Optional beat multipliers per line: <code class="text-violet-300">Went high [2]</code> or <code class="text-violet-300">Flash [0.5]</code>.
+          </p>
+          <textarea
+            id="scriptInput"
+            rows="5"
+            class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500"
+            placeholder="Paste your hook or lyrics..."
+          >Went high [2]
+Went low [1]
+Doing it all night [2]
+All summer [1]
+The way I wanna [2]</textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="bpmInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Tempo (BPM)</label>
+            <input
+              id="bpmInput"
+              type="number"
+              min="40"
+              max="220"
+              value="120"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+            />
+          </div>
+          <div>
+            <label for="beatsPerCue" class="block text-xs font-medium text-zinc-400 mb-1.5">Default Beats / Cue</label>
+            <select
+              id="beatsPerCue"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+            >
+              <option value="0.5">0.5 Beat (Fast Flash)</option>
+              <option value="1" selected>1 Beat (Punchy)</option>
+              <option value="2">2 Beats (Clean)</option>
+              <option value="4">4 Beats (1 Bar)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="styleSelect" class="block text-xs font-medium text-zinc-400 mb-1.5">Visual Theme</label>
+            <select
+              id="styleSelect"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+            >
+              <option value="dark">Obsidian Neon (Dark)</option>
+              <option value="light">Clean White Card (Light)</option>
+              <option value="violet">Gradient Pulse</option>
+            </select>
+          </div>
+          <div>
+            <label for="splitMode" class="block text-xs font-medium text-zinc-400 mb-1.5">Split Mode</label>
+            <select
+              id="splitMode"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+            >
+              <option value="line" selected>By Line (supports [n])</option>
+              <option value="word">Word by Word</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Audio Upload & Spacebar Sync Panel -->
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="audioUpload" class="text-xs font-semibold text-zinc-200 uppercase tracking-wider">
+              Audio Track &amp; Live Sync
+            </label>
+            <span id="syncModeBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
+              Mode: BPM
+            </span>
+          </div>
+          <input
+            id="audioUpload"
+            type="file"
+            accept="audio/*"
+            class="block w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700 cursor-pointer"
+          />
+          <audio id="audioPlayer" controls class="w-full h-9 hidden"></audio>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="recordSyncBtn"
+              disabled
+              class="flex-1 bg-rose-600 hover:bg-rose-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
+            >
+              Record Sync (Space)
+            </button>
+            <button
+              id="markTapBtn"
+              disabled
+              class="flex-1 bg-amber-600 hover:bg-amber-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
+            >
+              Mark Cue
+            </button>
+            <button
+              id="clearSyncBtn"
+              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer hidden"
+            >
+              Reset to BPM
+            </button>
+          </div>
+          <p id="syncStatus" class="text-[11px] text-zinc-500">
+            Upload an MP3/WAV/M4A to record exact timestamps with the Spacebar or Mark Cue button.
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-sm text-zinc-300 select-none cursor-pointer">
+          <input
+            id="clickToggle"
+            type="checkbox"
+            checked
+            class="h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500"
+          />
+          <span>Metronome click during BPM preview</span>
+        </label>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button
+            id="playBtn"
+            class="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-medium text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+          >
+            Play Preview
+          </button>
+          <button
+            id="tapBtn"
+            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+          >
+            Tap BPM
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            id="exportSrtBtn"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+          >
+            Export .SRT
+          </button>
+          <button
+            id="exportVttBtn"
+            class="bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+          >
+            Export .VTT
+          </button>
+          <button
+            id="exportJsonBtn"
+            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+          >
+            Export .JSON
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Live 9:16 Kinetic Preview -->
+      <section class="flex flex-col items-center justify-center bg-zinc-900/40 border border-zinc-800 rounded-2xl p-6">
+        <div
+          id="stage"
+          data-theme="dark"
+          class="w-full max-w-[270px] aspect-[9/16] rounded-3xl border border-zinc-700 flex flex-col items-center justify-center p-6 text-center shadow-2xl relative overflow-hidden transition-colors duration-300"
+        >
+          <span class="absolute top-4 text-[10px] uppercase tracking-widest opacity-60">9:16 Reel Preview</span>
+          <div id="previewText" class="text-3xl font-black tracking-tight uppercase leading-tight">
+            READY
+          </div>
+          <div id="timingBadge" class="absolute bottom-5 text-[11px] font-mono text-zinc-200 bg-zinc-900/80 px-3 py-1 rounded-full">
+            0.00s
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Output Preview -->
+    <section class="mt-6 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-zinc-200">Generated SRT Preview</h2>
+        <span id="cueCount" class="text-xs text-zinc-400">0 cues</span>
+      </div>
+      <pre id="srtOutput" class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-xs text-emerald-400 font-mono overflow-x-auto max-h-56"></pre>
+    </section>
+  </div>
+
+  <script>
+    const geminiKeyInput = document.getElementById('geminiKeyInput');
+    const aiModelSelect = document.getElementById('aiModelSelect');
+    const aiTopicInput = document.getElementById('aiTopicInput');
+    const aiGenerateBtn = document.getElementById('aiGenerateBtn');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
+    const aiStatus = document.getElementById('aiStatus');
+
+    const scriptInput = document.getElementById('scriptInput');
+    const bpmInput = document.getElementById('bpmInput');
+    const beatsPerCue = document.getElementById('beatsPerCue');
+    const styleSelect = document.getElementById('styleSelect');
+    const splitMode = document.getElementById('splitMode');
+    const clickToggle = document.getElementById('clickToggle');
+    const audioUpload = document.getElementById('audioUpload');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const recordSyncBtn = document.getElementById('recordSyncBtn');
+    const markTapBtn = document.getElementById('markTapBtn');
+    const clearSyncBtn = document.getElementById('clearSyncBtn');
+    const syncModeBadge = document.getElementById('syncModeBadge');
+    const syncStatus = document.getElementById('syncStatus');
+    const playBtn = document.getElementById('playBtn');
+    const tapBtn = document.getElementById('tapBtn');
+    const exportSrtBtn = document.getElementById('exportSrtBtn');
+    const exportVttBtn = document.getElementById('exportVttBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const stage = document.getElementById('stage');
+    const previewText = document.getElementById('previewText');
+    const timingBadge = document.getElementById('timingBadge');
+    const srtOutput = document.getElementById('srtOutput');
+    const cueCount = document.getElementById('cueCount');
+
+    // Load saved Gemini key if present
+    const savedKey = localStorage.getItem('beatsync_gemini_key');
+    if (savedKey) geminiKeyInput.value = savedKey;
+
+    saveKeyBtn.addEventListener('click', () => {
+      const k = geminiKeyInput.value.trim();
+      if (!k) {
+        localStorage.removeItem('beatsync_gemini_key');
+        aiStatus.textContent = 'Cleared saved API key from browser storage.';
+        return;
+      }
+      localStorage.setItem('beatsync_gemini_key', k);
+      aiStatus.textContent = 'API key saved locally in this browser.';
+    });
+
+    aiGenerateBtn.addEventListener('click', async () => {
+      const apiKey = geminiKeyInput.value.trim();
+      const topic = aiTopicInput.value.trim();
+      const model = aiModelSelect.value;
+
+      if (!apiKey) {
+        aiStatus.textContent = 'Paste your free Google AI Studio API key first.';
+        return;
+      }
+      if (!topic) {
+        aiStatus.textContent = 'Enter a short topic or mood (e.g. "morning coffee aesthetic").';
+        return;
+      }
+
+      aiGenerateBtn.disabled = true;
+      aiGenerateBtn.textContent = 'Generating...';
+      aiStatus.textContent = `Calling ${model}...`;
+
+      try {
+        const prompt = `Write 8 punchy, rhythmic short-form video kinetic typography lines about: "${topic}".
+Rules:
+- 2 to 5 words per line.
+- End every line with a beat multiplier tag in brackets like [1], [2], or [0.5] to match natural pacing.
+- Output ONLY the lines, no numbering, no quotes, no intro or outro.`;
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!text) throw new Error('Empty response from Gemini.');
+
+        scriptInput.value = text;
+        recordedCues = [];
+        aiStatus.textContent = 'Generated! Preview or export below.';
+        refresh();
+      } catch (err) {
+        aiStatus.textContent = `Error: ${err.message}`;
+      } finally {
+        aiGenerateBtn.disabled = false;
+        aiGenerateBtn.textContent = 'Generate Beat-Ready Lines';
+      }
+    });
+
+    let previewTimeout = null;
+    let rafId = null;
+    let isPlayingPreview = false;
+    let isRecording = false;
+    let recordIndex = 0;
+    let recordedCues = [];
+    let tapTimes = [];
+    let audioCtx = null;
+    let audioObjectUrl = null;
+    let lastShownIdx = -1;
+
+    function playMetronomeClick(accent = false) {
+      if (!clickToggle.checked) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(accent ? 1250 : 880, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(accent ? 0.14 : 0.09, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    function parseLineWithMultiplier(line, defaultBeats) {
+      const match = line.match(/^(.*?)\s*\[\s*(\d+(?:\.\d+)?)\s*\]\s*$/);
+      if (match && match[1].trim()) {
+        return { text: match[1].trim(), beats: Math.max(0.125, Number(match[2])) };
+      }
+      return { text: line.trim(), beats: defaultBeats };
+    }
+
+    function getParsedItems() {
+      const raw = scriptInput.value.trim();
+      const defaultBeats = Number(beatsPerCue.value) || 1;
+      if (!raw) return [];
+      if (splitMode.value === 'word') {
+        return raw.split(/\s+/).filter(Boolean).map(w => ({ text: w, beats: defaultBeats }));
+      }
+      return raw.split('\n').map(l => l.trim()).filter(Boolean).map(l => parseLineWithMultiplier(l, defaultBeats));
+    }
+
+    function getBeatSec() {
+      const bpm = Math.max(40, Math.min(220, Number(bpmInput.value) || 120));
+      return 60 / bpm;
+    }
+
+    function getTimeline() {
+      if (recordedCues.length > 0) return recordedCues;
+      const beatSec = getBeatSec();
+      const items = getParsedItems();
+      let cursor = 0;
+      return items.map(item => {
+        const dur = item.beats * beatSec;
+        const cue = { text: item.text, start: cursor, end: cursor + dur, beats: item.beats };
+        cursor += dur;
+        return cue;
+      });
+    }
+
+    function formatTime(totalSeconds, separator = ',') {
+      const totalMs = Math.max(0, Math.round(totalSeconds * 1000));
+      const hrs = Math.floor(totalMs / 3600000);
+      const mins = Math.floor((totalMs % 3600000) / 60000);
+      const secs = Math.floor((totalMs % 60000) / 1000);
+      const ms = totalMs % 1000;
+      const pad = (n, len = 2) => String(n).padStart(len, '0');
+      return `${pad(hrs)}:${pad(mins)}:${pad(secs)}${separator}${pad(ms, 3)}`;
+    }
+
+    function generateSrt() {
+      const timeline = getTimeline();
+      return timeline.map((c, idx) =>
+        `${idx + 1}\n${formatTime(c.start, ',')} --> ${formatTime(c.end, ',')}\n${c.text}`
+      ).join('\n\n');
+    }
+
+    function generateVtt() {
+      const timeline = getTimeline();
+      const body = timeline.map(c =>
+        `${formatTime(c.start, '.')} --> ${formatTime(c.end, '.')}\n${c.text}`
+      ).join('\n\n');
+      return `WEBVTT\n\n${body}`;
+    }
+
+    function generateJson() {
+      return JSON.stringify({
+        bpm: Number(bpmInput.value) || 120,
+        mode: recordedCues.length > 0 ? 'audio-sync' : 'bpm',
+        cues: getTimeline().map((c, i) => ({
+          index: i + 1,
+          text: c.text,
+          startSec: Number(c.start.toFixed(3)),
+          endSec: Number(c.end.toFixed(3)),
+          durationSec: Number((c.end - c.start).toFixed(3))
+        }))
+      }, null, 2);
+    }
+
+    function downloadFile(content, filename, mime) {
+      if (!content) return;
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerWordAnimation(text, badgeText) {
+      previewText.classList.remove('kinetic-word');
+      void previewText.offsetWidth;
+      previewText.textContent = text;
+      previewText.classList.add('kinetic-word');
+      if (badgeText) timingBadge.textContent = badgeText;
+    }
+
+    function applyTheme() {
+      stage.dataset.theme = styleSelect.value;
+    }
+
+    function refresh() {
+      const timeline = getTimeline();
+      cueCount.textContent = `${timeline.length} cue${timeline.length === 1 ? '' : 's'}`;
+      if (recordedCues.length > 0) {
+        syncModeBadge.textContent = 'Mode: Audio Sync';
+        syncModeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        clearSyncBtn.classList.remove('hidden');
+        timingBadge.textContent = `${timeline.length} synced`;
+      } else {
+        syncModeBadge.textContent = 'Mode: BPM';
+        syncModeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400';
+        clearSyncBtn.classList.add('hidden');
+        timingBadge.textContent = `${(getBeatSec() * (Number(beatsPerCue.value) || 1)).toFixed(2)}s base`;
+      }
+      srtOutput.textContent = generateSrt() || 'Enter some text above to generate SRT cues.';
+      applyTheme();
+    }
+
+    function stopPreview() {
+      isPlayingPreview = false;
+      if (previewTimeout) { clearTimeout(previewTimeout); previewTimeout = null; }
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (!isRecording && !audioPlayer.paused) audioPlayer.pause();
+      playBtn.textContent = 'Play Preview';
+    }
+
+    function playPreview() {
+      if (isPlayingPreview) { stopPreview(); return; }
+      if (isRecording) finishRecording();
+      const timeline = getTimeline();
+      if (!timeline.length) return;
+
+      isPlayingPreview = true;
+      playBtn.textContent = 'Stop';
+      lastShownIdx = -1;
+
+      if (recordedCues.length > 0 && audioPlayer.src) {
+        audioPlayer.currentTime = 0;
+        audioPlayer.play();
+        const tick = () => {
+          if (!isPlayingPreview) return;
+          const t = audioPlayer.currentTime;
+          const idx = timeline.findIndex(c => t >= c.start && t < c.end);
+          if (idx !== -1 && idx !== lastShownIdx) {
+            lastShownIdx = idx;
+            triggerWordAnimation(timeline[idx].text, `${t.toFixed(2)}s`);
+          }
+          if (audioPlayer.ended) { stopPreview(); return; }
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      let i = 0;
+      const step = () => {
+        if (!isPlayingPreview) return;
+        const cue = timeline[i];
+        const durMs = Math.max(80, (cue.end - cue.start) * 1000);
+        triggerWordAnimation(cue.text, `${(cue.end - cue.start).toFixed(2)}s`);
+        playMetronomeClick(i === 0);
+        i = (i + 1) % timeline.length;
+        previewTimeout = setTimeout(step, durMs);
+      };
+      step();
+    }
+
+    function recordCueMark() {
+      if (!isRecording) return;
+      const items = getParsedItems();
+      const t = audioPlayer.currentTime;
+
+      if (recordIndex > 0 && recordedCues[recordIndex - 1]) {
+        recordedCues[recordIndex - 1].end = Math.max(recordedCues[recordIndex - 1].start + 0.08, t);
+      }
+
+      if (recordIndex < items.length) {
+        const text = items[recordIndex].text;
+        recordedCues.push({ text, start: t, end: t + 0.8 });
+        triggerWordAnimation(text, `REC ${t.toFixed(2)}s`);
+        recordIndex++;
+        if (recordIndex < items.length) {
+          syncStatus.textContent = `Next cue (${recordIndex + 1}/${items.length}): "${items[recordIndex].text}" — tap Space`;
+        } else {
+          syncStatus.textContent = `All ${items.length} cues marked! Tap Space once more to end last cue, or click Finish.`;
+        }
+        refresh();
+      } else {
+        finishRecording();
+      }
+    }
+
+    function finishRecording() {
+      if (recordedCues.length && !audioPlayer.paused) {
+        const last = recordedCues[recordedCues.length - 1];
+        if (audioPlayer.currentTime > last.start + 0.08) last.end = audioPlayer.currentTime;
+      }
+      isRecording = false;
+      audioPlayer.pause();
+      recordSyncBtn.textContent = 'Record Sync (Space)';
+      markTapBtn.disabled = true;
+      if (recordedCues.length > 0) {
+        syncStatus.textContent = `Saved ${recordedCues.length} synced cues. Click Play Preview or export.`;
+      }
+      refresh();
+    }
+
+    audioUpload.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
+      audioObjectUrl = URL.createObjectURL(file);
+      audioPlayer.src = audioObjectUrl;
+      audioPlayer.classList.remove('hidden');
+      recordSyncBtn.disabled = false;
+      recordedCues = [];
+      syncStatus.textContent = `Loaded "${file.name}". Click Record Sync, then tap Spacebar on each phrase.`;
+      refresh();
+    });
+
+    recordSyncBtn.addEventListener('click', () => {
+      if (isRecording) { finishRecording(); return; }
+      const items = getParsedItems();
+      if (!items.length || !audioPlayer.src) return;
+      stopPreview();
+      recordedCues = [];
+      recordIndex = 0;
+      isRecording = true;
+      audioPlayer.currentTime = 0;
+      audioPlayer.play();
+      recordSyncBtn.textContent = 'Stop / Finish Sync';
+      markTapBtn.disabled = false;
+      syncStatus.textContent = `Listening... Tap Spacebar on cue 1: "${items[0].text}"`;
+      triggerWordAnimation('TAP SPACE', 'REC 0.00s');
+    });
+
+    markTapBtn.addEventListener('click', recordCueMark);
+    clearSyncBtn.addEventListener('click', () => {
+      recordedCues = [];
+      syncStatus.textContent = 'Cleared recorded timestamps — back to BPM mode.';
+      refresh();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && isRecording && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        recordCueMark();
+      }
+    });
+
+    tapBtn.addEventListener('click', () => {
+      const now = performance.now();
+      const lastTap = tapTimes[tapTimes.length - 1];
+      if (lastTap && now - lastTap > 2000) tapTimes = [];
+      tapTimes.push(now);
+      if (tapTimes.length > 6) tapTimes.shift();
+      if (tapTimes.length >= 2) {
+        const intervals = [];
+        for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
+        const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const estBpm = Math.round(60000 / avgMs);
+        if (estBpm >= 40 && estBpm <= 220) {
+          bpmInput.value = estBpm;
+          refresh();
+        }
+      }
+    });
+
+    exportSrtBtn.addEventListener('click', () => downloadFile(generateSrt(), 'beatsync-captions.srt', 'text/plain;charset=utf-8'));
+    exportVttBtn.addEventListener('click', () => downloadFile(generateVtt(), 'beatsync-captions.vtt', 'text/vtt;charset=utf-8'));
+    exportJsonBtn.addEventListener('click', () => downloadFile(generateJson(), 'beatsync-timeline.json', 'application/json;charset=utf-8'));
+
+    playBtn.addEventListener('click', playPreview);
+    [scriptInput, bpmInput, beatsPerCue, styleSelect, splitMode].forEach(el => {
+      el.addEventListener('input', refresh);
+      el.addEventListener('change', () => {
+        refresh();
+        if (isPlayingPreview) { stopPreview(); playPreview(); }
+      });
+    });
+
+    refresh();
+  </script>
+</body>
+</html>
