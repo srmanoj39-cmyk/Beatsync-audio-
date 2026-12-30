@@ -3,63 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeatSync Studio v1.4 — AI Kinetic Caption & SRT Generator</title>
+  <title>BeatSync Studio v1.5 — AI Kinetic Caption & SRT Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* Kinetic word entrance */
     @keyframes popIn {
-      0% { transform: scale(0.75) translateY(12px); opacity: 0; }
-      60% { transform: scale(1.06) translateY(-2px); opacity: 1; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
+      0% { transform: scale(0.76) translateY(14px); opacity: 0; filter: blur(4px); }
+      60% { transform: scale(1.06) translateY(-2px); opacity: 1; filter: blur(0); }
+      100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
     }
     .kinetic-word {
-      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    /* Subtle page entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      opacity: 0;
+      animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.06s; }
+    .delay-2 { animation-delay: 0.12s; }
+    .delay-3 { animation-delay: 0.18s; }
+
+    /* Beat glow pulse on preview stage */
+    @keyframes stagePulse {
+      0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.45), 0 25px 50px -12px rgba(0,0,0,0.7); }
+      100% { box-shadow: 0 0 0 18px rgba(139, 92, 246, 0), 0 25px 50px -12px rgba(0,0,0,0.7); }
+    }
+    .stage-pulse {
+      animation: stagePulse 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Modal smooth scale-in */
+    #proModal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #proModal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #proModalCard {
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #proModal.is-open #proModalCard {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Tactile button motion */
+    button, a.btn-motion {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    button:active:not(:disabled), a.btn-motion:active {
+      transform: scale(0.97);
+    }
+
+    /* Stage themes */
     #stage[data-theme="dark"] {
-      background: #000000;
+      background: radial-gradient(circle at 50% 42%, #18181b 0%, #050507 65%, #000000 100%);
       color: #ffffff;
     }
     #stage[data-theme="light"] {
-      background: #ffffff;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f4f4f5 70%, #e4e4e7 100%);
       color: #09090b;
     }
     #stage[data-theme="violet"] {
-      background: linear-gradient(135deg, #4c1d95 0%, #09090b 52%, #701a75 100%);
+      background: radial-gradient(circle at 20% 20%, #5b21b6 0%, #09090b 52%, #86198f 100%);
       color: #ffffff;
     }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans selection:bg-violet-500 selection:text-white">
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans selection:bg-violet-500 selection:text-white antialiased">
   <div class="max-w-5xl mx-auto px-3 py-4 sm:px-4 sm:py-8">
     <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-800 pb-4 mb-4 sm:pb-6 sm:mb-8">
+    <header class="fade-up flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-800/80 pb-4 mb-4 sm:pb-5 sm:mb-7">
       <div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">BeatSync <span class="text-violet-400">Studio</span></h1>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">AI hook writer, beat multipliers, live spacebar sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.</p>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
+          <span>BeatSync <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400">Studio</span></span>
+        </h1>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">AI hook writer, beat multipliers, live audio sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
-        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">v1.4</span>
-        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">BYO Free Gemini Key</span>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
+        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 ring-1 ring-white/5">v1.5</span>
+        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">BYO Free Key</span>
         <button
           id="openProBtn"
-          class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-medium transition cursor-pointer"
+          class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-medium cursor-pointer shadow-sm shadow-emerald-950"
         >
           Pro &amp; Support
         </button>
       </div>
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
       <!-- Left Column: Controls -->
-      <section class="space-y-3.5 sm:space-y-5 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3.5 sm:p-5">
+      <section class="fade-up delay-1 space-y-3.5 sm:space-y-4 bg-zinc-900/60 border border-zinc-800/90 ring-1 ring-white/5 rounded-2xl p-3.5 sm:p-5 shadow-xl shadow-black/30">
 
         <!-- AI Hook / Script Generator Panel -->
-        <div class="rounded-xl bg-zinc-950 border border-violet-500/30 p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+        <div class="rounded-xl bg-zinc-950/90 border border-violet-500/30 ring-1 ring-violet-500/10 p-3 sm:p-4 space-y-2.5 sm:space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] sm:text-xs font-semibold text-violet-300 uppercase tracking-wider">AI Hook / Lyric Generator</span>
             <select
               id="aiModelSelect"
-              class="rounded-lg bg-zinc-900 border border-zinc-800 px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-violet-500"
+              class="rounded-lg bg-zinc-900 border border-zinc-700/80 px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-violet-500 transition-colors"
             >
               <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Free)</option>
               <option value="gemini-4-hydrogen">gemini-4-hydrogen (Free)</option>
@@ -71,25 +129,25 @@
               id="geminiKeyInput"
               type="password"
               placeholder="Paste free Google AI Studio key..."
-              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+              class="w-full rounded-lg bg-zinc-900/90 border border-zinc-700/80 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
             />
             <input
               id="aiTopicInput"
               type="text"
               placeholder="Topic (e.g. gym edit, tech tip)..."
-              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+              class="w-full rounded-lg bg-zinc-900/90 border border-zinc-700/80 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
             />
           </div>
           <div class="flex items-center gap-2">
             <button
               id="aiGenerateBtn"
-              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg transition cursor-pointer"
+              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg cursor-pointer shadow-md shadow-violet-950/50"
             >
               Generate Lines
             </button>
             <button
               id="saveKeyBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg transition cursor-pointer"
+              class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg cursor-pointer"
             >
               Save Key
             </button>
@@ -99,17 +157,19 @@
           </p>
         </div>
 
-        <div>
-          <label for="scriptInput" class="block text-xs sm:text-sm font-medium text-zinc-200 mb-1">
-            Script or Lyrics
-          </label>
-          <p class="text-[11px] text-zinc-400 mb-1.5">
-            Optional multipliers: <code class="text-violet-300">Went high [2]</code> or <code class="text-violet-300">Flash [0.5]</code>.
+        <!-- 1. Script -->
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">1</span>
+            <label for="scriptInput" class="text-xs sm:text-sm font-semibold text-zinc-200">Script or Lyrics</label>
+          </div>
+          <p class="text-[11px] text-zinc-400">
+            Optional beat multipliers: <code class="text-violet-300">Went high [2]</code> or <code class="text-violet-300">Flash [0.5]</code>.
           </p>
           <textarea
             id="scriptInput"
             rows="4"
-            class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500"
+            class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
             placeholder="Paste your hook or lyrics..."
           >Went high [2]
 Went low [1]
@@ -118,63 +178,68 @@ All summer [1]
 The way I wanna [2]</textarea>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
-          <div>
-            <label for="bpmInput" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Tempo (BPM)</label>
-            <input
-              id="bpmInput"
-              type="number"
-              min="40"
-              max="220"
-              value="120"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
-            />
+        <!-- 2. Timing & Style -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">2</span>
+            <span class="text-xs sm:text-sm font-semibold text-zinc-200">Timing &amp; Theme</span>
           </div>
-          <div>
-            <label for="beatsPerCue" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Default Beats</label>
-            <select
-              id="beatsPerCue"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
-            >
-              <option value="0.5">0.5 Beat (Fast)</option>
-              <option value="1" selected>1 Beat (Punchy)</option>
-              <option value="2">2 Beats (Clean)</option>
-              <option value="4">4 Beats (1 Bar)</option>
-            </select>
+          <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div>
+              <label for="bpmInput" class="block text-[11px] font-medium text-zinc-400 mb-1">Tempo (BPM)</label>
+              <input
+                id="bpmInput"
+                type="number"
+                min="40"
+                max="220"
+                value="120"
+                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+              />
+            </div>
+            <div>
+              <label for="beatsPerCue" class="block text-[11px] font-medium text-zinc-400 mb-1">Default Beats</label>
+              <select
+                id="beatsPerCue"
+                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+              >
+                <option value="0.5">0.5 Beat (Fast)</option>
+                <option value="1" selected>1 Beat (Punchy)</option>
+                <option value="2">2 Beats (Clean)</option>
+                <option value="4">4 Beats (1 Bar)</option>
+              </select>
+            </div>
+            <div>
+              <label for="styleSelect" class="block text-[11px] font-medium text-zinc-400 mb-1">Visual Theme</label>
+              <select
+                id="styleSelect"
+                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+              >
+                <option value="dark">Obsidian Neon</option>
+                <option value="light">Clean White</option>
+                <option value="violet">Gradient Pulse</option>
+              </select>
+            </div>
+            <div>
+              <label for="splitMode" class="block text-[11px] font-medium text-zinc-400 mb-1">Split Mode</label>
+              <select
+                id="splitMode"
+                class="w-full rounded-xl bg-zinc-950/90 border border-zinc-700/80 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+              >
+                <option value="line" selected>By Line ([n])</option>
+                <option value="word">Word by Word</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
-          <div>
-            <label for="styleSelect" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Visual Theme</label>
-            <select
-              id="styleSelect"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
-            >
-              <option value="dark">Obsidian Neon</option>
-              <option value="light">Clean White</option>
-              <option value="violet">Gradient Pulse</option>
-            </select>
-          </div>
-          <div>
-            <label for="splitMode" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Split Mode</label>
-            <select
-              id="splitMode"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
-            >
-              <option value="line" selected>By Line ([n])</option>
-              <option value="word">Word by Word</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Audio Upload & Spacebar Sync Panel -->
-        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 sm:p-4 space-y-2.5">
+        <!-- 3. Audio Upload & Spacebar Sync -->
+        <div class="rounded-xl bg-zinc-950/90 border border-zinc-800 ring-1 ring-white/5 p-3 sm:p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <label for="audioUpload" class="text-[11px] sm:text-xs font-semibold text-zinc-200 uppercase tracking-wider">
-              Audio &amp; Live Sync
-            </label>
-            <span id="syncModeBadge" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">3</span>
+              <label for="audioUpload" class="text-[11px] sm:text-xs font-semibold text-zinc-200 uppercase tracking-wider">Audio &amp; Live Sync</label>
+            </div>
+            <span id="syncModeBadge" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 transition-colors">
               Mode: BPM
             </span>
           </div>
@@ -182,7 +247,7 @@ The way I wanna [2]</textarea>
             id="audioUpload"
             type="file"
             accept="audio/*"
-            class="block w-full text-[11px] text-zinc-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-medium file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700 cursor-pointer"
+            class="block w-full text-[11px] text-zinc-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-medium file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700 cursor-pointer transition"
           />
           <audio id="audioPlayer" controls class="w-full h-8 sm:h-9 hidden"></audio>
 
@@ -190,20 +255,20 @@ The way I wanna [2]</textarea>
             <button
               id="recordSyncBtn"
               disabled
-              class="flex-1 bg-rose-600 hover:bg-rose-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
+              class="flex-1 bg-rose-600 hover:bg-rose-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer disabled:cursor-not-allowed"
             >
               Record Sync
             </button>
             <button
               id="markTapBtn"
               disabled
-              class="flex-1 bg-amber-600 hover:bg-amber-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
+              class="flex-1 bg-amber-600 hover:bg-amber-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer disabled:cursor-not-allowed"
             >
               Mark Cue
             </button>
             <button
               id="clearSyncBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg transition cursor-pointer hidden"
+              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer hidden"
             >
               Reset
             </button>
@@ -213,84 +278,103 @@ The way I wanna [2]</textarea>
           </p>
         </div>
 
-        <label class="flex items-center gap-2 text-xs sm:text-sm text-zinc-300 select-none cursor-pointer">
-          <input
-            id="clickToggle"
-            type="checkbox"
-            checked
-            class="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500"
-          />
-          <span>Metronome click during BPM preview</span>
-        </label>
-
-        <div class="flex flex-wrap gap-2 pt-0.5">
-          <button
-            id="playBtn"
-            class="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl transition cursor-pointer"
-          >
-            Play Preview
-          </button>
-          <button
-            id="tapBtn"
-            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3.5 rounded-xl transition cursor-pointer"
-          >
-            Tap BPM
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300">
+          <label class="flex items-center gap-2 select-none cursor-pointer">
+            <input id="clickToggle" type="checkbox" checked class="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500" />
+            <span>Metronome click</span>
+          </label>
+          <label class="flex items-center gap-2 select-none cursor-pointer">
+            <input id="safeZoneToggle" type="checkbox" checked class="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500" />
+            <span>Reels safe-zone</span>
+          </label>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            id="exportSrtBtn"
-            class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl transition cursor-pointer"
-          >
-            .SRT
-          </button>
-          <button
-            id="exportVttBtn"
-            class="bg-sky-600 hover:bg-sky-500 text-white font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl transition cursor-pointer"
-          >
-            .VTT
-          </button>
-          <button
-            id="exportJsonBtn"
-            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl transition cursor-pointer"
-          >
-            .JSON
-          </button>
+        <!-- 4. Preview & Export -->
+        <div class="space-y-2 pt-0.5">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-300 text-[10px] font-bold flex items-center justify-center">4</span>
+            <span class="text-xs sm:text-sm font-semibold text-zinc-200">Preview &amp; Export</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="playBtn"
+              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl cursor-pointer shadow-md shadow-violet-950/60"
+            >
+              Play Preview
+            </button>
+            <button
+              id="tapBtn"
+              class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-100 font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3.5 rounded-xl cursor-pointer"
+            >
+              Tap BPM
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="exportSrtBtn"
+              class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl cursor-pointer shadow-sm shadow-emerald-950/60"
+            >
+              .SRT
+            </button>
+            <button
+              id="exportVttBtn"
+              class="bg-sky-600 hover:bg-sky-500 text-white font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl cursor-pointer shadow-sm shadow-sky-950/60"
+            >
+              .VTT
+            </button>
+            <button
+              id="exportJsonBtn"
+              class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-100 font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl cursor-pointer"
+            >
+              .JSON
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Right Column: Live 9:16 Kinetic Preview -->
-      <section class="flex flex-col items-center justify-center bg-zinc-900/40 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+      <!-- Right Column: Sticky Live 9:16 Kinetic Preview -->
+      <section class="fade-up delay-2 lg:sticky lg:top-6 flex flex-col items-center justify-center bg-zinc-900/40 border border-zinc-800/90 ring-1 ring-white/5 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/30">
         <div
           id="stage"
           data-theme="dark"
-          class="w-full max-w-[200px] sm:max-w-[270px] aspect-[9/16] rounded-2xl sm:rounded-3xl border border-zinc-700 flex flex-col items-center justify-center p-4 sm:p-6 text-center shadow-2xl relative overflow-hidden transition-colors duration-300"
+          class="w-full max-w-[208px] sm:max-w-[270px] aspect-[9/16] rounded-2xl sm:rounded-3xl border border-zinc-700/90 flex flex-col items-center justify-center p-4 sm:p-6 text-center shadow-2xl relative overflow-hidden transition-colors duration-300"
         >
+          <!-- Reels safe-zone guide -->
+          <div id="safeZoneOverlay" class="pointer-events-none absolute inset-x-3 top-8 bottom-16 border border-dashed border-white/15 rounded-xl transition-opacity duration-200"></div>
+
           <span class="absolute top-3 sm:top-4 text-[9px] sm:text-[10px] uppercase tracking-widest opacity-60">9:16 Reel Preview</span>
-          <div id="previewText" class="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-tight">
+          <div id="previewText" class="relative z-10 text-2xl sm:text-3xl font-black tracking-tight uppercase leading-tight px-1">
             READY
           </div>
-          <div id="timingBadge" class="absolute bottom-3.5 sm:bottom-5 text-[10px] sm:text-[11px] font-mono text-zinc-200 bg-zinc-900/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
+          <div id="timingBadge" class="absolute bottom-4 sm:bottom-6 text-[10px] sm:text-[11px] font-mono text-zinc-200 bg-zinc-900/80 backdrop-blur-sm border border-white/10 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
             0.00s
+          </div>
+
+          <!-- Animated beat progress bar -->
+          <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
+            <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-violet-400 to-fuchsia-400"></div>
           </div>
         </div>
       </section>
     </div>
 
     <!-- Output Preview -->
-    <section class="mt-4 sm:mt-6 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3.5 sm:p-5">
+    <section class="fade-up delay-3 mt-4 sm:mt-6 bg-zinc-900/60 border border-zinc-800/90 ring-1 ring-white/5 rounded-2xl p-3.5 sm:p-5">
       <div class="flex items-center justify-between mb-2 sm:mb-3">
         <h2 class="text-xs sm:text-sm font-semibold text-zinc-200">Generated SRT Preview</h2>
         <span id="cueCount" class="text-[11px] sm:text-xs text-zinc-400">0 cues</span>
       </div>
-      <pre id="srtOutput" class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-emerald-400 font-mono overflow-x-auto max-h-40 sm:max-h-56"></pre>
+      <pre id="srtOutput" class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-emerald-400 font-mono overflow-x-auto max-h-40 sm:max-h-56"></pre>
     </section>
+
+    <footer class="mt-6 pb-2 text-center text-[11px] text-zinc-500">
+      BeatSync Studio v1.5 · Built for short-form creators · Runs locally in your browser
+    </footer>
   </div>
 
   <!-- Pro & Support Modal -->
-  <div id="proModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4">
+  <div id="proModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div id="proModalCard" class="w-full max-w-md bg-zinc-900 border border-zinc-800 ring-1 ring-white/10 rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 class="text-lg font-bold text-white">BeatSync Studio <span class="text-violet-400">Pro</span></h3>
@@ -328,13 +412,13 @@ The way I wanna [2]</textarea>
           href="https://YOUR-PADDLE-OR-RAZORPAY-LINK"
           target="_blank"
           rel="noopener"
-          class="block w-full text-center bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold py-2.5 rounded-xl transition"
+          class="btn-motion block w-full text-center bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold py-2.5 rounded-xl shadow-md shadow-violet-950/50"
         >
           Unlock Pro (Global Card / Apple Pay)
         </a>
         <button
           id="copyUpiBtn"
-          class="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium py-2.5 rounded-xl transition cursor-pointer"
+          class="w-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-100 text-xs font-medium py-2.5 rounded-xl cursor-pointer"
         >
           Support via UPI (India) — Copy UPI ID
         </button>
@@ -357,6 +441,8 @@ The way I wanna [2]</textarea>
     const styleSelect = document.getElementById('styleSelect');
     const splitMode = document.getElementById('splitMode');
     const clickToggle = document.getElementById('clickToggle');
+    const safeZoneToggle = document.getElementById('safeZoneToggle');
+    const safeZoneOverlay = document.getElementById('safeZoneOverlay');
     const audioUpload = document.getElementById('audioUpload');
     const audioPlayer = document.getElementById('audioPlayer');
     const recordSyncBtn = document.getElementById('recordSyncBtn');
@@ -372,11 +458,16 @@ The way I wanna [2]</textarea>
     const stage = document.getElementById('stage');
     const previewText = document.getElementById('previewText');
     const timingBadge = document.getElementById('timingBadge');
+    const progressBar = document.getElementById('progressBar');
     const srtOutput = document.getElementById('srtOutput');
     const cueCount = document.getElementById('cueCount');
 
     const savedKey = localStorage.getItem('beatsync_gemini_key');
     if (savedKey) geminiKeyInput.value = savedKey;
+
+    safeZoneToggle.addEventListener('change', () => {
+      safeZoneOverlay.style.opacity = safeZoneToggle.checked ? '1' : '0';
+    });
 
     saveKeyBtn.addEventListener('click', () => {
       const k = geminiKeyInput.value.trim();
@@ -561,11 +652,16 @@ Rules:
       URL.revokeObjectURL(url);
     }
 
-    function triggerWordAnimation(text, badgeText) {
+    function triggerWordAnimation(text, badgeText, pulse = true) {
       previewText.classList.remove('kinetic-word');
       void previewText.offsetWidth;
       previewText.textContent = text;
       previewText.classList.add('kinetic-word');
+      if (pulse) {
+        stage.classList.remove('stage-pulse');
+        void stage.offsetWidth;
+        stage.classList.add('stage-pulse');
+      }
       if (badgeText) timingBadge.textContent = badgeText;
     }
 
@@ -578,12 +674,12 @@ Rules:
       cueCount.textContent = `${timeline.length} cue${timeline.length === 1 ? '' : 's'}`;
       if (recordedCues.length > 0) {
         syncModeBadge.textContent = 'Mode: Audio Sync';
-        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 transition-colors';
         clearSyncBtn.classList.remove('hidden');
         timingBadge.textContent = `${timeline.length} synced`;
       } else {
         syncModeBadge.textContent = 'Mode: BPM';
-        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400';
+        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 transition-colors';
         clearSyncBtn.classList.add('hidden');
         timingBadge.textContent = `${(getBeatSec() * (Number(beatsPerCue.value) || 1)).toFixed(2)}s base`;
       }
@@ -596,6 +692,8 @@ Rules:
       if (previewTimeout) { clearTimeout(previewTimeout); previewTimeout = null; }
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       if (!isRecording && !audioPlayer.paused) audioPlayer.pause();
+      progressBar.style.transition = 'none';
+      progressBar.style.width = '0%';
       playBtn.textContent = 'Play Preview';
     }
 
@@ -612,13 +710,16 @@ Rules:
       if (recordedCues.length > 0 && audioPlayer.src) {
         audioPlayer.currentTime = 0;
         audioPlayer.play();
+        const totalDur = audioPlayer.duration || timeline[timeline.length - 1].end || 1;
         const tick = () => {
           if (!isPlayingPreview) return;
           const t = audioPlayer.currentTime;
+          progressBar.style.transition = 'none';
+          progressBar.style.width = `${Math.min(100, (t / totalDur) * 100)}%`;
           const idx = timeline.findIndex(c => t >= c.start && t < c.end);
           if (idx !== -1 && idx !== lastShownIdx) {
             lastShownIdx = idx;
-            triggerWordAnimation(timeline[idx].text, `${t.toFixed(2)}s`);
+            triggerWordAnimation(timeline[idx].text, `${t.toFixed(2)}s`, true);
           }
           if (audioPlayer.ended) { stopPreview(); return; }
           rafId = requestAnimationFrame(tick);
@@ -632,8 +733,15 @@ Rules:
         if (!isPlayingPreview) return;
         const cue = timeline[i];
         const durMs = Math.max(80, (cue.end - cue.start) * 1000);
-        triggerWordAnimation(cue.text, `${(cue.end - cue.start).toFixed(2)}s`);
+        triggerWordAnimation(cue.text, `${(cue.end - cue.start).toFixed(2)}s`, true);
         playMetronomeClick(i === 0);
+
+        progressBar.style.transition = 'none';
+        progressBar.style.width = '0%';
+        void progressBar.offsetWidth;
+        progressBar.style.transition = `width ${durMs}ms linear`;
+        progressBar.style.width = '100%';
+
         i = (i + 1) % timeline.length;
         previewTimeout = setTimeout(step, durMs);
       };
@@ -652,7 +760,7 @@ Rules:
       if (recordIndex < items.length) {
         const text = items[recordIndex].text;
         recordedCues.push({ text, start: t, end: t + 0.8 });
-        triggerWordAnimation(text, `REC ${t.toFixed(2)}s`);
+        triggerWordAnimation(text, `REC ${t.toFixed(2)}s`, true);
         recordIndex++;
         if (recordIndex < items.length) {
           syncStatus.textContent = `Next cue (${recordIndex + 1}/${items.length}): "${items[recordIndex].text}" — tap Space`;
@@ -706,7 +814,7 @@ Rules:
       recordSyncBtn.textContent = 'Finish Sync';
       markTapBtn.disabled = false;
       syncStatus.textContent = `Listening... Tap on cue 1: "${items[0].text}"`;
-      triggerWordAnimation('TAP CUE', 'REC 0.00s');
+      triggerWordAnimation('TAP CUE', 'REC 0.00s', true);
     });
 
     markTapBtn.addEventListener('click', recordCueMark);
@@ -745,7 +853,7 @@ Rules:
     exportVttBtn.addEventListener('click', () => downloadFile(generateVtt(), 'beatsync-captions.vtt', 'text/vtt;charset=utf-8'));
     exportJsonBtn.addEventListener('click', () => downloadFile(generateJson(), 'beatsync-timeline.json', 'application/json;charset=utf-8'));
 
-    // Pro & UPI Modal controls
+    // Smooth Pro & UPI Modal controls
     const proModal = document.getElementById('proModal');
     const openProBtn = document.getElementById('openProBtn');
     const closeProBtn = document.getElementById('closeProBtn');
@@ -753,8 +861,7 @@ Rules:
     const upiFeedback = document.getElementById('upiFeedback');
 
     const toggleProModal = (show) => {
-      proModal.classList.toggle('hidden', !show);
-      proModal.classList.toggle('flex', show);
+      proModal.classList.toggle('is-open', show);
     };
 
     openProBtn?.addEventListener('click', () => toggleProModal(true));
