@@ -30,27 +30,27 @@
   </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans selection:bg-violet-500 selection:text-white">
-  <div class="max-w-5xl mx-auto px-4 py-8">
+  <div class="max-w-5xl mx-auto px-3 py-4 sm:px-4 sm:py-8">
     <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6 mb-8">
+    <header class="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-800 pb-4 mb-4 sm:pb-6 sm:mb-8">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">BeatSync <span class="text-violet-400">Studio</span></h1>
-        <p class="text-sm text-zinc-400 mt-1">AI hook writer, beat multipliers, live spacebar sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.</p>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">BeatSync <span class="text-violet-400">Studio</span></h1>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">AI hook writer, beat multipliers, live spacebar sync &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.</p>
       </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">v1.3</span>
-        <span class="px-2.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">BYO Free Gemini Key</span>
+      <div class="flex items-center gap-1.5 text-[11px] sm:text-xs">
+        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">v1.3</span>
+        <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300">BYO Free Gemini Key</span>
       </div>
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
       <!-- Left Column: Controls -->
-      <section class="space-y-5 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5">
+      <section class="space-y-3.5 sm:space-y-5 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3.5 sm:p-5">
 
         <!-- AI Hook / Script Generator Panel -->
-        <div class="rounded-xl bg-zinc-950 border border-violet-500/30 p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-violet-300 uppercase tracking-wider">AI Hook / Lyric Generator</span>
+        <div class="rounded-xl bg-zinc-950 border border-violet-500/30 p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] sm:text-xs font-semibold text-violet-300 uppercase tracking-wider">AI Hook / Lyric Generator</span>
             <select
               id="aiModelSelect"
               class="rounded-lg bg-zinc-900 border border-zinc-800 px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-violet-500"
@@ -65,45 +65,45 @@
               id="geminiKeyInput"
               type="password"
               placeholder="Paste free Google AI Studio key..."
-              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
             />
             <input
               id="aiTopicInput"
               type="text"
               placeholder="Topic (e.g. gym edit, tech tip)..."
-              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
+              class="w-full rounded-lg bg-zinc-900 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500"
             />
           </div>
           <div class="flex items-center gap-2">
             <button
               id="aiGenerateBtn"
-              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer"
+              class="flex-1 bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg transition cursor-pointer"
             >
-              Generate Beat-Ready Lines
+              Generate Lines
             </button>
             <button
               id="saveKeyBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer"
+              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-3 rounded-lg transition cursor-pointer"
             >
               Save Key
             </button>
           </div>
-          <p id="aiStatus" class="text-[11px] text-zinc-500">
-            Key stays locally in your browser. Get one free at <code>aistudio.google.com</code> (no card needed).
+          <p id="aiStatus" class="text-[10px] sm:text-[11px] text-zinc-500 leading-snug">
+            Key stays locally in your browser. Free at <code>aistudio.google.com</code>.
           </p>
         </div>
 
         <div>
-          <label for="scriptInput" class="block text-sm font-medium text-zinc-200 mb-1.5">
+          <label for="scriptInput" class="block text-xs sm:text-sm font-medium text-zinc-200 mb-1">
             Script or Lyrics
           </label>
-          <p class="text-xs text-zinc-400 mb-2">
-            Optional beat multipliers per line: <code class="text-violet-300">Went high [2]</code> or <code class="text-violet-300">Flash [0.5]</code>.
+          <p class="text-[11px] text-zinc-400 mb-1.5">
+            Optional multipliers: <code class="text-violet-300">Went high [2]</code> or <code class="text-violet-300">Flash [0.5]</code>.
           </p>
           <textarea
             id="scriptInput"
-            rows="5"
-            class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500"
+            rows="4"
+            class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500"
             placeholder="Paste your hook or lyrics..."
           >Went high [2]
 Went low [1]
@@ -112,25 +112,25 @@ All summer [1]
 The way I wanna [2]</textarea>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
           <div>
-            <label for="bpmInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Tempo (BPM)</label>
+            <label for="bpmInput" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Tempo (BPM)</label>
             <input
               id="bpmInput"
               type="number"
               min="40"
               max="220"
               value="120"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
             />
           </div>
           <div>
-            <label for="beatsPerCue" class="block text-xs font-medium text-zinc-400 mb-1.5">Default Beats / Cue</label>
+            <label for="beatsPerCue" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Default Beats</label>
             <select
               id="beatsPerCue"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
             >
-              <option value="0.5">0.5 Beat (Fast Flash)</option>
+              <option value="0.5">0.5 Beat (Fast)</option>
               <option value="1" selected>1 Beat (Punchy)</option>
               <option value="2">2 Beats (Clean)</option>
               <option value="4">4 Beats (1 Bar)</option>
@@ -138,37 +138,37 @@ The way I wanna [2]</textarea>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
           <div>
-            <label for="styleSelect" class="block text-xs font-medium text-zinc-400 mb-1.5">Visual Theme</label>
+            <label for="styleSelect" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Visual Theme</label>
             <select
               id="styleSelect"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
             >
-              <option value="dark">Obsidian Neon (Dark)</option>
-              <option value="light">Clean White Card (Light)</option>
+              <option value="dark">Obsidian Neon</option>
+              <option value="light">Clean White</option>
               <option value="violet">Gradient Pulse</option>
             </select>
           </div>
           <div>
-            <label for="splitMode" class="block text-xs font-medium text-zinc-400 mb-1.5">Split Mode</label>
+            <label for="splitMode" class="block text-[11px] sm:text-xs font-medium text-zinc-400 mb-1">Split Mode</label>
             <select
               id="splitMode"
-              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
+              class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500"
             >
-              <option value="line" selected>By Line (supports [n])</option>
+              <option value="line" selected>By Line ([n])</option>
               <option value="word">Word by Word</option>
             </select>
           </div>
         </div>
 
         <!-- Audio Upload & Spacebar Sync Panel -->
-        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+        <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 sm:p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <label for="audioUpload" class="text-xs font-semibold text-zinc-200 uppercase tracking-wider">
-              Audio Track &amp; Live Sync
+            <label for="audioUpload" class="text-[11px] sm:text-xs font-semibold text-zinc-200 uppercase tracking-wider">
+              Audio &amp; Live Sync
             </label>
-            <span id="syncModeBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
+            <span id="syncModeBadge" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
               Mode: BPM
             </span>
           </div>
@@ -176,57 +176,57 @@ The way I wanna [2]</textarea>
             id="audioUpload"
             type="file"
             accept="audio/*"
-            class="block w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700 cursor-pointer"
+            class="block w-full text-[11px] text-zinc-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-medium file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700 cursor-pointer"
           />
-          <audio id="audioPlayer" controls class="w-full h-9 hidden"></audio>
+          <audio id="audioPlayer" controls class="w-full h-8 sm:h-9 hidden"></audio>
 
           <div class="flex flex-wrap items-center gap-2">
             <button
               id="recordSyncBtn"
               disabled
-              class="flex-1 bg-rose-600 hover:bg-rose-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
+              class="flex-1 bg-rose-600 hover:bg-rose-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
             >
-              Record Sync (Space)
+              Record Sync
             </button>
             <button
               id="markTapBtn"
               disabled
-              class="flex-1 bg-amber-600 hover:bg-amber-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
+              class="flex-1 bg-amber-600 hover:bg-amber-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
             >
               Mark Cue
             </button>
             <button
               id="clearSyncBtn"
-              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-2 px-3 rounded-lg transition cursor-pointer hidden"
+              class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg transition cursor-pointer hidden"
             >
-              Reset to BPM
+              Reset
             </button>
           </div>
-          <p id="syncStatus" class="text-[11px] text-zinc-500">
-            Upload an MP3/WAV/M4A to record exact timestamps with the Spacebar or Mark Cue button.
+          <p id="syncStatus" class="text-[10px] sm:text-[11px] text-zinc-500 leading-snug">
+            Upload audio to record exact timestamps with Spacebar or Mark Cue.
           </p>
         </div>
 
-        <label class="flex items-center gap-2.5 text-sm text-zinc-300 select-none cursor-pointer">
+        <label class="flex items-center gap-2 text-xs sm:text-sm text-zinc-300 select-none cursor-pointer">
           <input
             id="clickToggle"
             type="checkbox"
             checked
-            class="h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500"
+            class="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500"
           />
           <span>Metronome click during BPM preview</span>
         </label>
 
-        <div class="flex flex-wrap gap-2.5 pt-1">
+        <div class="flex flex-wrap gap-2 pt-0.5">
           <button
             id="playBtn"
-            class="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-medium text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+            class="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl transition cursor-pointer"
           >
             Play Preview
           </button>
           <button
             id="tapBtn"
-            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3.5 rounded-xl transition cursor-pointer"
           >
             Tap BPM
           </button>
@@ -235,37 +235,37 @@ The way I wanna [2]</textarea>
         <div class="grid grid-cols-3 gap-2">
           <button
             id="exportSrtBtn"
-            class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl transition cursor-pointer"
           >
-            Export .SRT
+            .SRT
           </button>
           <button
             id="exportVttBtn"
-            class="bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+            class="bg-sky-600 hover:bg-sky-500 text-white font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl transition cursor-pointer"
           >
-            Export .VTT
+            .VTT
           </button>
           <button
             id="exportJsonBtn"
-            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-xs py-2.5 px-3 rounded-xl transition cursor-pointer"
+            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-[11px] sm:text-xs py-2 sm:py-2.5 px-2 rounded-xl transition cursor-pointer"
           >
-            Export .JSON
+            .JSON
           </button>
         </div>
       </section>
 
       <!-- Right Column: Live 9:16 Kinetic Preview -->
-      <section class="flex flex-col items-center justify-center bg-zinc-900/40 border border-zinc-800 rounded-2xl p-6">
+      <section class="flex flex-col items-center justify-center bg-zinc-900/40 border border-zinc-800 rounded-2xl p-4 sm:p-6">
         <div
           id="stage"
           data-theme="dark"
-          class="w-full max-w-[270px] aspect-[9/16] rounded-3xl border border-zinc-700 flex flex-col items-center justify-center p-6 text-center shadow-2xl relative overflow-hidden transition-colors duration-300"
+          class="w-full max-w-[200px] sm:max-w-[270px] aspect-[9/16] rounded-2xl sm:rounded-3xl border border-zinc-700 flex flex-col items-center justify-center p-4 sm:p-6 text-center shadow-2xl relative overflow-hidden transition-colors duration-300"
         >
-          <span class="absolute top-4 text-[10px] uppercase tracking-widest opacity-60">9:16 Reel Preview</span>
-          <div id="previewText" class="text-3xl font-black tracking-tight uppercase leading-tight">
+          <span class="absolute top-3 sm:top-4 text-[9px] sm:text-[10px] uppercase tracking-widest opacity-60">9:16 Reel Preview</span>
+          <div id="previewText" class="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-tight">
             READY
           </div>
-          <div id="timingBadge" class="absolute bottom-5 text-[11px] font-mono text-zinc-200 bg-zinc-900/80 px-3 py-1 rounded-full">
+          <div id="timingBadge" class="absolute bottom-3.5 sm:bottom-5 text-[10px] sm:text-[11px] font-mono text-zinc-200 bg-zinc-900/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
             0.00s
           </div>
         </div>
@@ -273,12 +273,12 @@ The way I wanna [2]</textarea>
     </div>
 
     <!-- Output Preview -->
-    <section class="mt-6 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-semibold text-zinc-200">Generated SRT Preview</h2>
-        <span id="cueCount" class="text-xs text-zinc-400">0 cues</span>
+    <section class="mt-4 sm:mt-6 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3.5 sm:p-5">
+      <div class="flex items-center justify-between mb-2 sm:mb-3">
+        <h2 class="text-xs sm:text-sm font-semibold text-zinc-200">Generated SRT Preview</h2>
+        <span id="cueCount" class="text-[11px] sm:text-xs text-zinc-400">0 cues</span>
       </div>
-      <pre id="srtOutput" class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-xs text-emerald-400 font-mono overflow-x-auto max-h-56"></pre>
+      <pre id="srtOutput" class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-emerald-400 font-mono overflow-x-auto max-h-40 sm:max-h-56"></pre>
     </section>
   </div>
 
@@ -314,7 +314,6 @@ The way I wanna [2]</textarea>
     const srtOutput = document.getElementById('srtOutput');
     const cueCount = document.getElementById('cueCount');
 
-    // Load saved Gemini key if present
     const savedKey = localStorage.getItem('beatsync_gemini_key');
     if (savedKey) geminiKeyInput.value = savedKey;
 
@@ -379,7 +378,7 @@ Rules:
         aiStatus.textContent = `Error: ${err.message}`;
       } finally {
         aiGenerateBtn.disabled = false;
-        aiGenerateBtn.textContent = 'Generate Beat-Ready Lines';
+        aiGenerateBtn.textContent = 'Generate Lines';
       }
     });
 
@@ -518,12 +517,12 @@ Rules:
       cueCount.textContent = `${timeline.length} cue${timeline.length === 1 ? '' : 's'}`;
       if (recordedCues.length > 0) {
         syncModeBadge.textContent = 'Mode: Audio Sync';
-        syncModeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
         clearSyncBtn.classList.remove('hidden');
         timingBadge.textContent = `${timeline.length} synced`;
       } else {
         syncModeBadge.textContent = 'Mode: BPM';
-        syncModeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400';
+        syncModeBadge.className = 'text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400';
         clearSyncBtn.classList.add('hidden');
         timingBadge.textContent = `${(getBeatSec() * (Number(beatsPerCue.value) || 1)).toFixed(2)}s base`;
       }
@@ -612,7 +611,7 @@ Rules:
       }
       isRecording = false;
       audioPlayer.pause();
-      recordSyncBtn.textContent = 'Record Sync (Space)';
+      recordSyncBtn.textContent = 'Record Sync';
       markTapBtn.disabled = true;
       if (recordedCues.length > 0) {
         syncStatus.textContent = `Saved ${recordedCues.length} synced cues. Click Play Preview or export.`;
@@ -629,7 +628,7 @@ Rules:
       audioPlayer.classList.remove('hidden');
       recordSyncBtn.disabled = false;
       recordedCues = [];
-      syncStatus.textContent = `Loaded "${file.name}". Click Record Sync, then tap Spacebar on each phrase.`;
+      syncStatus.textContent = `Loaded "${file.name}". Click Record Sync, then tap Spacebar or Mark Cue.`;
       refresh();
     });
 
@@ -643,10 +642,10 @@ Rules:
       isRecording = true;
       audioPlayer.currentTime = 0;
       audioPlayer.play();
-      recordSyncBtn.textContent = 'Stop / Finish Sync';
+      recordSyncBtn.textContent = 'Finish Sync';
       markTapBtn.disabled = false;
-      syncStatus.textContent = `Listening... Tap Spacebar on cue 1: "${items[0].text}"`;
-      triggerWordAnimation('TAP SPACE', 'REC 0.00s');
+      syncStatus.textContent = `Listening... Tap on cue 1: "${items[0].text}"`;
+      triggerWordAnimation('TAP CUE', 'REC 0.00s');
     });
 
     markTapBtn.addEventListener('click', recordCueMark);
