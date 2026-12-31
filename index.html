@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-site-theme="cyber">
+<html lang="en" data-site-theme="cyber" class="overflow-x-hidden">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BeatSync Studio v1.7 — AI Kinetic Caption, Video &amp; SRT Generator</title>
+  <title>BeatSync Studio v1.8 — Global Kinetic Caption, Video &amp; SRT Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root,
@@ -49,14 +49,29 @@
       --scroll-thumb-hover: #94a3b8;
     }
 
+    /* Kinetic word animations */
     @keyframes popIn {
       0% { transform: scale(0.76) translateY(14px); opacity: 0; filter: blur(4px); }
       60% { transform: scale(1.06) translateY(-2px); opacity: 1; filter: blur(0); }
       100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
     }
-    .kinetic-word {
-      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    @keyframes slideUpIn {
+      0% { transform: translateY(24px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
     }
+    @keyframes crispFadeIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-slide { animation: slideUpIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-fade { animation: crispFadeIn 0.20s ease-out forwards; }
+
+    /* Font presets */
+    .font-preset-sans { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 900; letter-spacing: -0.02em; }
+    .font-preset-display { font-family: Impact, "Arial Narrow", system-ui, sans-serif; font-weight: 900; letter-spacing: 0.02em; }
+    .font-preset-serif { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -0.01em; }
+    .font-preset-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 700; letter-spacing: -0.03em; }
 
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
@@ -123,6 +138,14 @@
         radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
       color: #ffffff;
     }
+    #stage[data-theme="green"] {
+      background-color: #00ff00;
+      background-image: none;
+      color: #ffffff;
+    }
+    #stage[data-theme="green"] #previewText {
+      text-shadow: 0 2px 0 #09090b, 0 -2px 0 #09090b, 2px 0 0 #09090b, -2px 0 0 #09090b, 0 4px 12px rgba(0,0,0,0.45);
+    }
 
     .text-accent { color: var(--text-accent); }
     .text-code { color: var(--text-code); }
@@ -168,7 +191,7 @@
           </span>
         </h1>
         <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
-          AI hook writer, auto-BPM, live audio sync, 9:16 video &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.
+          Smart phrase cues, auto-BPM, live audio sync, 9:16 video (.MP4 / .WEBM) &amp; <code>.srt</code> / <code>.vtt</code> / <code>.json</code> export.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
@@ -177,7 +200,7 @@
           class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium"
           style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-secondary);"
         >
-          v1.7 · Cyber Beat
+          v1.8 · Cyber Beat
         </span>
         <button
           id="siteThemeToggle"
@@ -211,15 +234,27 @@
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] sm:text-xs font-semibold text-accent uppercase tracking-wider">AI Hook / Lyric Generator</span>
-            <select
-              id="aiModelSelect"
-              class="rounded-lg px-2 py-1 text-[11px] focus:outline-none focus:border-violet-500 transition-colors"
-              style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
-            >
-              <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Free)</option>
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Free)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast)</option>
-            </select>
+            <div class="flex items-center gap-1.5">
+              <select
+                id="aiCountSelect"
+                class="rounded-lg px-2 py-1 text-[11px] focus:outline-none focus:border-violet-500 transition-colors"
+                style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
+                title="Number of lines to generate"
+              >
+                <option value="8" selected>8 lines</option>
+                <option value="16">16 lines</option>
+                <option value="24">24 lines</option>
+              </select>
+              <select
+                id="aiModelSelect"
+                class="rounded-lg px-2 py-1 text-[11px] focus:outline-none focus:border-violet-500 transition-colors"
+                style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
+              >
+                <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Free)</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen (Free)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast)</option>
+              </select>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
@@ -232,7 +267,7 @@
             <input
               id="aiTopicInput"
               type="text"
-              placeholder="Topic (e.g. gym edit, tech tip)..."
+              placeholder="Topic (e.g. gym edit, travel vlog)..."
               class="w-full rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
               style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
             />
@@ -255,25 +290,39 @@
             </button>
           </div>
           <p id="aiStatus" class="text-[10px] sm:text-[11px] leading-snug" style="color: var(--text-muted);">
-            Key stays locally in your browser. Free at <code>aistudio.google.com</code>.
+            Optional: Key stays locally in your browser. Free at <code>aistudio.google.com</code>.
           </p>
         </div>
 
         <!-- 1. Script -->
         <div class="space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded-full bg-violet-500/20 text-accent text-[10px] font-bold flex items-center justify-center">1</span>
-            <label for="scriptInput" class="text-xs sm:text-sm font-semibold">Script or Lyrics</label>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full bg-violet-500/20 text-accent text-[10px] font-bold flex items-center justify-center">1</span>
+              <label for="scriptInput" class="text-xs sm:text-sm font-semibold">Script or Lyrics</label>
+            </div>
+            <select
+              id="presetSelect"
+              class="rounded-lg px-2 py-1 text-[11px] focus:outline-none focus:border-violet-500 transition-colors"
+              style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
+              aria-label="Load starter script preset"
+            >
+              <option value="">Starter Presets...</option>
+              <option value="hook5">5-Line Beat Hook (4s)</option>
+              <option value="gym12">15s Gym / Hustle Edit (12 cues)</option>
+              <option value="tech14">20s Creator Tip (14 cues)</option>
+              <option value="story">Paragraph (Test Smart Phrase)</option>
+            </select>
           </div>
           <p class="text-[11px]" style="color: var(--text-secondary);">
-            Optional beat multipliers: <code class="text-accent">Went high [2]</code> or <code class="text-accent">Flash [0.5]</code>.
+            Paste any paragraph (use <strong>Smart Phrase</strong> below) or add tags like <code class="text-accent">Went high [2]</code>.
           </p>
           <textarea
             id="scriptInput"
-            rows="4"
+            rows="5"
             class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40 transition"
             style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
-            placeholder="Paste your hook or lyrics..."
+            placeholder="Paste your script, voiceover paragraph, or lyrics in any language..."
           >Went high [2]
 Went low [1]
 Doing it all night [2]
@@ -281,11 +330,11 @@ All summer [1]
 The way I wanna [2]</textarea>
         </div>
 
-        <!-- 2. Timing & Theme -->
+        <!-- 2. Timing & Style -->
         <div class="space-y-2.5 pt-1">
           <div class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-violet-500/20 text-accent text-[10px] font-bold flex items-center justify-center">2</span>
-            <span class="text-xs sm:text-sm font-semibold">Timing &amp; Theme</span>
+            <span class="text-xs sm:text-sm font-semibold">Timing &amp; Style</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
             <div>
@@ -314,7 +363,19 @@ The way I wanna [2]</textarea>
               </select>
             </div>
             <div>
-              <label for="styleSelect" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Stage Theme</label>
+              <label for="splitMode" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Split Mode</label>
+              <select
+                id="splitMode"
+                class="w-full rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
+                style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
+              >
+                <option value="line" selected>By Line ([n])</option>
+                <option value="phrase">Smart Phrase (2-3 words)</option>
+                <option value="word">Word by Word</option>
+              </select>
+            </div>
+            <div>
+              <label for="styleSelect" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Stage Background</label>
               <select
                 id="styleSelect"
                 class="w-full rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
@@ -323,18 +384,46 @@ The way I wanna [2]</textarea>
                 <option value="dark">Obsidian Neon</option>
                 <option value="light">Clean White</option>
                 <option value="violet">Gradient Pulse</option>
+                <option value="green">Chroma Green Screen</option>
               </select>
             </div>
             <div>
-              <label for="splitMode" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Split Mode</label>
+              <label for="fontSelect" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Font Style</label>
               <select
-                id="splitMode"
+                id="fontSelect"
                 class="w-full rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm focus:outline-none focus:border-violet-500 transition"
                 style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
               >
-                <option value="line" selected>By Line ([n])</option>
-                <option value="word">Word by Word</option>
+                <option value="sans" selected>Bold Sans</option>
+                <option value="display">Impact Display</option>
+                <option value="serif">Editorial Serif</option>
+                <option value="mono">Mono Tech</option>
               </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="animSelect" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Motion</label>
+                <select
+                  id="animSelect"
+                  class="w-full rounded-xl px-2 py-1.5 sm:py-2 text-xs focus:outline-none focus:border-violet-500 transition"
+                  style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
+                >
+                  <option value="pop" selected>Pop</option>
+                  <option value="slide">Slide</option>
+                  <option value="fade">Fade</option>
+                </select>
+              </div>
+              <div>
+                <label for="caseSelect" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Case</label>
+                <select
+                  id="caseSelect"
+                  class="w-full rounded-xl px-2 py-1.5 sm:py-2 text-xs focus:outline-none focus:border-violet-500 transition"
+                  style="background: var(--bg-input); border: 1px solid var(--border-card); color: var(--text-primary);"
+                >
+                  <option value="upper" selected>CAPS</option>
+                  <option value="original">As Typed</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -395,7 +484,7 @@ The way I wanna [2]</textarea>
               id="recordSyncBtn"
               type="button"
               disabled
-              class="flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-45 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer disabled:cursor-not-allowed"
+              class="flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-45 text-white text-xs font-medium py-2 px-2.5 rounded-lg cursor-pointer disabled:cursor-not-allowed"
             >
               Record Sync
             </button>
@@ -403,21 +492,21 @@ The way I wanna [2]</textarea>
               id="markTapBtn"
               type="button"
               disabled
-              class="flex-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-45 text-white text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer disabled:cursor-not-allowed"
+              class="flex-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-45 text-white text-xs font-medium py-2 px-2.5 rounded-lg cursor-pointer disabled:cursor-not-allowed"
             >
               Mark Cue
             </button>
             <button
               id="clearSyncBtn"
               type="button"
-              class="text-xs font-medium py-1.5 sm:py-2 px-2.5 rounded-lg cursor-pointer hidden"
+              class="text-xs font-medium py-2 px-2.5 rounded-lg cursor-pointer hidden"
               style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-primary);"
             >
               Reset
             </button>
           </div>
           <p id="syncStatus" class="text-[10px] sm:text-[11px] leading-snug" style="color: var(--text-muted);">
-            Upload audio to detect BPM, sync BPM playback, or record exact Spacebar timestamps.
+            Upload audio to detect BPM, sync BPM playback, or tap Mark Cue / Spacebar to record timestamps.
           </p>
         </div>
 
@@ -461,7 +550,7 @@ The way I wanna [2]</textarea>
             type="button"
             class="w-full bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-45 text-white font-medium text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl cursor-pointer disabled:cursor-not-allowed shadow-sm"
           >
-            Export 9:16 Video (.WEBM)
+            Export 9:16 Video
           </button>
           <p id="videoExportStatus" class="text-[10px] sm:text-[11px] hidden text-center" style="color: var(--text-secondary);"></p>
           <div class="grid grid-cols-3 gap-2">
@@ -493,7 +582,7 @@ The way I wanna [2]</textarea>
 
       <!-- Right Column: Sticky Live 9:16 Kinetic Preview -->
       <section
-        class="fade-up delay-2 lg:sticky lg:top-6 flex flex-col items-center justify-center rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur-xl transition-colors duration-300"
+        class="fade-up delay-2 lg:sticky lg:top-8 flex flex-col items-center justify-center rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur-xl transition-colors duration-300"
         style="background: var(--bg-surface); border: 1px solid var(--border-card);"
       >
         <div
@@ -504,12 +593,12 @@ The way I wanna [2]</textarea>
         >
           <div id="safeZoneOverlay" class="pointer-events-none absolute inset-x-3 top-8 bottom-16 border border-dashed border-violet-300/25 rounded-xl transition-opacity duration-200"></div>
 
-          <span class="absolute top-3 sm:top-4 text-[9px] sm:text-[10px] uppercase tracking-widest opacity-65">9:16 Reel Preview</span>
-          <div id="previewText" class="relative z-10 text-2xl sm:text-3xl font-black tracking-tight uppercase leading-tight px-1 break-words max-w-full">
+          <span id="stageLabel" class="absolute top-3 sm:top-4 text-[9px] sm:text-[10px] uppercase tracking-widest opacity-65">9:16 Reel Preview</span>
+          <div id="previewText" class="relative z-10 text-2xl sm:text-3xl font-preset-sans leading-tight px-1 break-words max-w-full">
             READY
           </div>
           <div id="timingBadge" class="absolute bottom-4 sm:bottom-6 text-[10px] sm:text-[11px] font-mono text-white/95 bg-black/50 backdrop-blur-md border border-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
-            0.00s
+            0.50s base
           </div>
 
           <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/15">
@@ -528,10 +617,18 @@ The way I wanna [2]</textarea>
       class="fade-up delay-3 mt-4 sm:mt-6 rounded-2xl p-3.5 sm:p-5 backdrop-blur-xl transition-colors duration-300"
       style="background: var(--bg-surface); border: 1px solid var(--border-card);"
     >
-      <div class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
         <h2 class="text-xs sm:text-sm font-semibold">Generated SRT Preview</h2>
         <div class="flex items-center gap-2">
           <span id="cueCount" class="text-[11px] sm:text-xs" style="color: var(--text-secondary);">0 cues</span>
+          <button
+            id="toggleSrtHeightBtn"
+            type="button"
+            class="text-[11px] font-medium px-2.5 py-1 rounded-lg cursor-pointer"
+            style="background: var(--bg-subtle); border: 1px solid var(--border-card); color: var(--text-primary);"
+          >
+            Expand
+          </button>
           <button
             id="copySrtBtn"
             type="button"
@@ -544,13 +641,13 @@ The way I wanna [2]</textarea>
       </div>
       <pre
         id="srtOutput"
-        class="rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-code font-mono overflow-x-auto max-h-40 sm:max-h-56"
+        class="rounded-xl p-3 sm:p-4 text-[11px] sm:text-xs text-code font-mono overflow-x-auto max-h-48 sm:max-h-60 transition-all"
         style="background: var(--bg-surface-strong); border: 1px solid var(--border-card);"
       ></pre>
     </section>
 
     <footer class="mt-6 pb-2 text-center text-[11px]" style="color: var(--text-muted);">
-      BeatSync Studio v1.7 · Cyber Beat &amp; Daylight UI · Runs locally in your browser
+      BeatSync Studio v1.8 · Built for creators worldwide · Runs 100% locally in your browser
     </footer>
   </div>
 
@@ -574,19 +671,19 @@ The way I wanna [2]</textarea>
           <div class="font-semibold">Free</div>
           <div class="text-lg font-bold">$0</div>
           <ul class="space-y-1 text-[11px]" style="color: var(--text-secondary);">
-            <li>• BYO Gemini key</li>
-            <li>• Auto-BPM &amp; multipliers</li>
+            <li>• Smart Phrase &amp; Auto-BPM</li>
+            <li>• Chroma Green Screen</li>
             <li>• Live audio sync</li>
-            <li>• .WEBM / .SRT / .VTT / .JSON</li>
+            <li>• .MP4 / .WEBM / .SRT / .VTT</li>
           </ul>
         </div>
         <div class="rounded-xl bg-violet-500/10 border border-violet-500/40 p-3 space-y-1.5">
           <div class="font-semibold text-accent">Pro (Early Access)</div>
           <div class="text-lg font-bold">$9 <span class="text-[11px] font-normal" style="color: var(--text-secondary);">/ one-time</span></div>
           <ul class="space-y-1 text-[11px]" style="color: var(--text-secondary);">
-            <li>• Custom font presets</li>
-            <li>• Auto-export to CapCut</li>
+            <li>• Custom brand font upload</li>
             <li>• Cloud project saves</li>
+            <li>• Multi-track presets</li>
             <li>• Priority updates</li>
           </ul>
         </div>
@@ -623,6 +720,29 @@ The way I wanna [2]</textarea>
       upiId: 'YOUR_UPI_ID@okaxis'
     };
 
+    const SCRIPT_PRESETS = {
+      hook5: {
+        splitMode: 'line',
+        bpm: 120,
+        text: `Went high [2]\nWent low [1]\nDoing it all night [2]\nAll summer [1]\nThe way I wanna [2]`
+      },
+      gym12: {
+        splitMode: 'line',
+        bpm: 132,
+        text: `5 AM alarm [1]\nNo excuses today [2]\nCold water [1]\nLace up tight [1]\nEyes on the bar [2]\nHeavy reps only [2]\nBreath gets sharp [1]\nDon't stop now [1]\nOne more set [2]\nEarn the silence [2]\nSame hour tomorrow [2]\nLet's work [1]`
+      },
+      tech14: {
+        splitMode: 'line',
+        bpm: 118,
+        text: `Stop doing this [2]\nWhen you edit Reels [2]\nMost creators guess [1]\nEvery single cut [1]\nInstead try this [2]\nLock text to BPM [2]\nDrop your hook [1]\nSync the beat [1]\nUse green screen [2]\nExport in seconds [2]\nClean captions win [1]\nHigher watch time [2]\nSave this workflow [2]\nTry it today [1]`
+      },
+      story: {
+        splitMode: 'phrase',
+        bpm: 115,
+        text: `Most people wait for the perfect moment to start creating. The truth is your first ten videos will teach you more than six months of overthinking. Pick one song, write three honest lines, and hit publish today.`
+      }
+    };
+
     // === Theme Switcher ===
     const siteThemeToggle = document.getElementById('siteThemeToggle');
     const versionBadge = document.getElementById('versionBadge');
@@ -630,7 +750,7 @@ The way I wanna [2]</textarea>
       document.documentElement.dataset.siteTheme = theme;
       localStorage.setItem('beatsync_site_theme', theme);
       siteThemeToggle.textContent = theme === 'cyber' ? 'Creator Daylight' : 'Cyber Beat';
-      versionBadge.textContent = theme === 'cyber' ? 'v1.7 · Cyber Beat' : 'v1.7 · Daylight';
+      versionBadge.textContent = theme === 'cyber' ? 'v1.8 · Cyber Beat' : 'v1.8 · Daylight';
     };
     applySiteTheme(localStorage.getItem('beatsync_site_theme') || 'cyber');
     siteThemeToggle.addEventListener('click', () => {
@@ -640,16 +760,21 @@ The way I wanna [2]</textarea>
     // === Elements ===
     const geminiKeyInput = document.getElementById('geminiKeyInput');
     const aiModelSelect = document.getElementById('aiModelSelect');
+    const aiCountSelect = document.getElementById('aiCountSelect');
     const aiTopicInput = document.getElementById('aiTopicInput');
     const aiGenerateBtn = document.getElementById('aiGenerateBtn');
     const saveKeyBtn = document.getElementById('saveKeyBtn');
     const aiStatus = document.getElementById('aiStatus');
 
+    const presetSelect = document.getElementById('presetSelect');
     const scriptInput = document.getElementById('scriptInput');
     const bpmInput = document.getElementById('bpmInput');
     const beatsPerCue = document.getElementById('beatsPerCue');
-    const styleSelect = document.getElementById('styleSelect');
     const splitMode = document.getElementById('splitMode');
+    const styleSelect = document.getElementById('styleSelect');
+    const fontSelect = document.getElementById('fontSelect');
+    const animSelect = document.getElementById('animSelect');
+    const caseSelect = document.getElementById('caseSelect');
     const clickToggle = document.getElementById('clickToggle');
     const safeZoneToggle = document.getElementById('safeZoneToggle');
     const safeZoneOverlay = document.getElementById('safeZoneOverlay');
@@ -673,8 +798,10 @@ The way I wanna [2]</textarea>
     const exportVttBtn = document.getElementById('exportVttBtn');
     const exportJsonBtn = document.getElementById('exportJsonBtn');
     const copySrtBtn = document.getElementById('copySrtBtn');
+    const toggleSrtHeightBtn = document.getElementById('toggleSrtHeightBtn');
 
     const stage = document.getElementById('stage');
+    const stageLabel = document.getElementById('stageLabel');
     const previewText = document.getElementById('previewText');
     const timingBadge = document.getElementById('timingBadge');
     const progressBar = document.getElementById('progressBar');
@@ -689,6 +816,23 @@ The way I wanna [2]</textarea>
     const globalPayLink = document.getElementById('globalPayLink');
     globalPayLink.href = STUDIO_CONFIG.paymentUrl;
 
+    // === Detect Optimal Video Format for Device (MP4 on Safari/iOS, WEBM on Chrome/Firefox) ===
+    function pickSupportedVideoFormat() {
+      if (typeof MediaRecorder === 'undefined') return { mimeType: '', ext: 'mp4', supported: false };
+      const isAppleWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent);
+      const candidates = isAppleWebKit
+        ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm']
+        : ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+      const mimeType = candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const isMp4 = mimeType ? mimeType.includes('mp4') : isAppleWebKit;
+      return { mimeType, ext: isMp4 ? 'mp4' : 'webm', supported: true };
+    }
+    const videoFormat = pickSupportedVideoFormat();
+    const defaultExportBtnLabel = videoFormat.supported
+      ? `Export 9:16 Video (.${videoFormat.ext.toUpperCase()})`
+      : 'Export 9:16 Video (Unsupported)';
+    exportVideoBtn.textContent = defaultExportBtnLabel;
+
     // === Restore Workspace ===
     const savedKey = localStorage.getItem('beatsync_gemini_key');
     if (savedKey) geminiKeyInput.value = savedKey;
@@ -701,6 +845,10 @@ The way I wanna [2]</textarea>
         if (savedState.beatsPerCue) beatsPerCue.value = savedState.beatsPerCue;
         if (savedState.style) styleSelect.value = savedState.style;
         if (savedState.splitMode) splitMode.value = savedState.splitMode;
+        if (savedState.font) fontSelect.value = savedState.font;
+        if (savedState.anim) animSelect.value = savedState.anim;
+        if (savedState.caseMode) caseSelect.value = savedState.caseMode;
+        if (savedState.aiCount) aiCountSelect.value = savedState.aiCount;
         if (typeof savedState.audioOffset === 'number') audioOffsetInput.value = savedState.audioOffset;
       }
     } catch { /* ignore malformed storage */ }
@@ -712,12 +860,30 @@ The way I wanna [2]</textarea>
         beatsPerCue: beatsPerCue.value,
         style: styleSelect.value,
         splitMode: splitMode.value,
+        font: fontSelect.value,
+        anim: animSelect.value,
+        caseMode: caseSelect.value,
+        aiCount: aiCountSelect.value,
         audioOffset: Number(audioOffsetInput.value) || 0
       }));
     }
 
     safeZoneToggle.addEventListener('change', () => {
       safeZoneOverlay.style.opacity = safeZoneToggle.checked ? '1' : '0';
+    });
+
+    // === Preset Loader ===
+    presetSelect.addEventListener('change', () => {
+      const preset = SCRIPT_PRESETS[presetSelect.value];
+      if (!preset) return;
+      stopPreview();
+      recordedCues = [];
+      scriptInput.value = preset.text;
+      splitMode.value = preset.splitMode;
+      bpmInput.value = preset.bpm;
+      presetSelect.value = '';
+      saveWorkspace();
+      refresh();
     });
 
     // === Gemini AI Hook Generator ===
@@ -736,6 +902,7 @@ The way I wanna [2]</textarea>
       const apiKey = geminiKeyInput.value.trim();
       const topic = aiTopicInput.value.trim();
       const model = aiModelSelect.value;
+      const lineCount = Number(aiCountSelect.value) || 8;
 
       if (!apiKey) {
         aiStatus.textContent = 'Paste your free Google AI Studio API key first.';
@@ -748,10 +915,10 @@ The way I wanna [2]</textarea>
 
       aiGenerateBtn.disabled = true;
       aiGenerateBtn.textContent = 'Generating...';
-      aiStatus.textContent = `Calling ${model}...`;
+      aiStatus.textContent = `Calling ${model} for ${lineCount} lines...`;
 
       try {
-        const prompt = `Write 8 punchy, rhythmic short-form video kinetic typography lines about: "${topic}".
+        const prompt = `Write ${lineCount} punchy, rhythmic short-form video kinetic typography lines about: "${topic}".
 Rules:
 - 2 to 5 words per line.
 - End every line with a beat multiplier tag in brackets like [1], [2], or [0.5] to match natural pacing.
@@ -771,8 +938,9 @@ Rules:
         if (!text) throw new Error('Empty response from Gemini.');
 
         scriptInput.value = text;
+        splitMode.value = 'line';
         recordedCues = [];
-        aiStatus.textContent = 'Generated! Preview or export below.';
+        aiStatus.textContent = `Generated ${lineCount} lines! Preview or export below.`;
         saveWorkspace();
         refresh();
       } catch (err) {
@@ -824,7 +992,11 @@ Rules:
       osc.stop(now + 0.05);
     }
 
-    // === Parsing & Timeline ===
+    // === Text Formatting & Smart Phrase Splitting ===
+    function formatCueText(text) {
+      return caseSelect.value === 'upper' ? text.toUpperCase() : text;
+    }
+
     function parseLineWithMultiplier(line, defaultBeats) {
       const match = line.match(/^(.*?)\s*\[\s*(\d+(?:\.\d+)?)\s*\]\s*$/);
       if (match) {
@@ -835,6 +1007,20 @@ Rules:
         };
       }
       return { text: line.trim(), beats: defaultBeats, hasExplicitTag: false };
+    }
+
+    function chunkWordsSmart(words) {
+      const chunks = [];
+      let i = 0;
+      while (i < words.length) {
+        const remaining = words.length - i;
+        let take = 3;
+        if (remaining <= 3) take = remaining;
+        else if (remaining === 4) take = 2; // 2 + 2 instead of 3 + 1
+        chunks.push(words.slice(i, i + take).join(' '));
+        i += take;
+      }
+      return chunks;
     }
 
     function getParsedItems() {
@@ -856,13 +1042,29 @@ Rules:
             ? Math.max(0.125, line.beats / words.length)
             : defaultBeats;
           for (const w of words) {
-            wordsOut.push({ text: w, beats: perWordBeats });
+            wordsOut.push({ text: formatCueText(w), beats: perWordBeats });
           }
         }
         return wordsOut;
       }
 
-      return parsedLines.map(({ text, beats }) => ({ text, beats }));
+      if (splitMode.value === 'phrase') {
+        const phrasesOut = [];
+        for (const line of parsedLines) {
+          const words = line.text.split(/\s+/).filter(Boolean);
+          if (!words.length) continue;
+          const chunks = chunkWordsSmart(words);
+          const perChunkBeats = line.hasExplicitTag
+            ? Math.max(0.125, line.beats / chunks.length)
+            : defaultBeats;
+          for (const c of chunks) {
+            phrasesOut.push({ text: formatCueText(c), beats: perChunkBeats });
+          }
+        }
+        return phrasesOut;
+      }
+
+      return parsedLines.map(({ text, beats }) => ({ text: formatCueText(text), beats }));
     }
 
     function getBeatSec() {
@@ -871,7 +1073,9 @@ Rules:
     }
 
     function getTimeline() {
-      if (recordedCues.length > 0) return recordedCues;
+      if (recordedCues.length > 0) {
+        return recordedCues.map(c => ({ ...c, text: formatCueText(c.text) }));
+      }
       const beatSec = getBeatSec();
       const items = getParsedItems();
       let cursor = 0;
@@ -913,6 +1117,9 @@ Rules:
         bpm: Number(bpmInput.value) || 120,
         mode: recordedCues.length > 0 ? 'audio-sync' : 'bpm',
         audioOffsetSec: recordedCues.length > 0 ? 0 : (Number(audioOffsetInput.value) || 0),
+        font: fontSelect.value,
+        animation: animSelect.value,
+        theme: styleSelect.value,
         cues: getTimeline().map((c, i) => ({
           index: i + 1,
           text: c.text,
@@ -935,12 +1142,18 @@ Rules:
     }
 
     // === Live Stage Rendering ===
+    function applyFontAndCaseClasses() {
+      previewText.classList.remove('font-preset-sans', 'font-preset-display', 'font-preset-serif', 'font-preset-mono');
+      previewText.classList.add(`font-preset-${fontSelect.value}`);
+    }
+
     function triggerWordAnimation(text, badgeText, pulse = true) {
-      previewText.classList.remove('kinetic-word');
+      const animClass = `anim-${animSelect.value}`;
+      previewText.classList.remove('anim-pop', 'anim-slide', 'anim-fade');
       void previewText.offsetWidth;
       previewText.textContent = text;
-      previewText.classList.add('kinetic-word');
-      if (pulse) {
+      previewText.classList.add(animClass);
+      if (pulse && styleSelect.value !== 'green') {
         stage.classList.remove('stage-pulse');
         void stage.offsetWidth;
         stage.classList.add('stage-pulse');
@@ -951,16 +1164,21 @@ Rules:
     function applyTheme() {
       const theme = styleSelect.value;
       stage.dataset.theme = theme;
-      safeZoneOverlay.classList.remove('border-violet-300/25', 'border-slate-500/35');
-      safeZoneOverlay.classList.add(theme === 'light' ? 'border-slate-500/35' : 'border-violet-300/25');
+      safeZoneOverlay.classList.remove('border-violet-300/25', 'border-slate-500/35', 'border-black/30');
+      if (theme === 'light') safeZoneOverlay.classList.add('border-slate-500/35');
+      else if (theme === 'green') safeZoneOverlay.classList.add('border-black/30');
+      else safeZoneOverlay.classList.add('border-violet-300/25');
+      stageLabel.style.color = theme === 'green' ? '#09090b' : '';
     }
 
     function refresh() {
       const timeline = getTimeline();
       const hasCues = timeline.length > 0;
-      cueCount.textContent = `${timeline.length} cue${timeline.length === 1 ? '' : 's'}`;
+      const totalDur = hasCues ? timeline[timeline.length - 1].end : 0;
+
+      cueCount.textContent = `${timeline.length} cue${timeline.length === 1 ? '' : 's'} · ${totalDur.toFixed(1)}s`;
       playBtn.disabled = !hasCues && !isPlayingPreview;
-      exportVideoBtn.disabled = (!hasCues && !isExportingVideo);
+      exportVideoBtn.disabled = (!hasCues && !isExportingVideo) || !videoFormat.supported;
       exportSrtBtn.disabled = !hasCues;
       exportVttBtn.disabled = !hasCues;
       exportJsonBtn.disabled = !hasCues;
@@ -980,8 +1198,14 @@ Rules:
         clearSyncBtn.classList.add('hidden');
         timingBadge.textContent = `${(getBeatSec() * (Number(beatsPerCue.value) || 1)).toFixed(2)}s base`;
       }
+
+      if (!isPlayingPreview && !isRecording) {
+        previewText.textContent = formatCueText('READY');
+      }
+
       srtOutput.textContent = generateSrt() || 'Enter some text above to generate SRT cues.';
       applyTheme();
+      applyFontAndCaseClasses();
     }
 
     // === Drift-Free Preview Playback ===
@@ -997,7 +1221,7 @@ Rules:
     function playPreview() {
       if (isPlayingPreview) { stopPreview(); return; }
       if (isExportingVideo) return;
-      if (isRecording) finishRecording();
+      if (isRecording) finishRecording(false);
       const timeline = getTimeline();
       if (!timeline.length) return;
 
@@ -1027,7 +1251,7 @@ Rules:
         return;
       }
 
-      // Case 2: BPM Mode with Uploaded Audio (starts at offset, plays once through cues)
+      // Case 2: BPM Mode with Uploaded Audio (plays from offset)
       const totalDur = timeline[timeline.length - 1].end || 1;
       if (audioPlayer.src) {
         const maxOffset = Math.max(0, (audioPlayer.duration || 0) - 0.1);
@@ -1056,7 +1280,7 @@ Rules:
         return;
       }
 
-      // Case 3: BPM Mode (looping metronome preview without audio file)
+      // Case 3: BPM Mode looping without audio file
       const startTime = performance.now();
       let lastLoopCount = -1;
       const tickLoop = (now) => {
@@ -1087,7 +1311,19 @@ Rules:
       rafId = requestAnimationFrame(tickLoop);
     }
 
-    // === Live Audio Sync Recording ===
+    // === Live Audio Sync Recording (Touch & Keyboard) ===
+    function setMarkButtonRecordingVisual(active, current = 0, total = 0) {
+      if (active) {
+        markTapBtn.disabled = false;
+        markTapBtn.classList.add('ring-2', 'ring-amber-300', 'shadow-lg');
+        markTapBtn.textContent = total > 0 ? `Tap Cue (${Math.min(current + 1, total)}/${total})` : 'Tap Cue';
+      } else {
+        markTapBtn.disabled = true;
+        markTapBtn.classList.remove('ring-2', 'ring-amber-300', 'shadow-lg');
+        markTapBtn.textContent = 'Mark Cue';
+      }
+    }
+
     function recordCueMark() {
       if (!isRecording) return;
       const items = getParsedItems();
@@ -1103,9 +1339,11 @@ Rules:
         triggerWordAnimation(text, `REC ${t.toFixed(2)}s`, true);
         recordIndex++;
         if (recordIndex < items.length) {
-          syncStatus.textContent = `Next cue (${recordIndex + 1}/${items.length}): "${items[recordIndex].text}" — tap Space`;
+          setMarkButtonRecordingVisual(true, recordIndex, items.length);
+          syncStatus.textContent = `Next (${recordIndex + 1}/${items.length}): "${items[recordIndex].text}" — tap Mark Cue or Space`;
         } else {
-          syncStatus.textContent = `All ${items.length} cues marked! Tap Space once more to end last cue, or click Finish.`;
+          markTapBtn.textContent = 'Tap to End Last';
+          syncStatus.textContent = `All ${items.length} cues marked! Tap once more to close final cue, or click Finish.`;
         }
         refresh();
       } else {
@@ -1126,7 +1364,7 @@ Rules:
       isRecording = false;
       if (!audioPlayer.paused) audioPlayer.pause();
       recordSyncBtn.textContent = 'Record Sync';
-      markTapBtn.disabled = true;
+      setMarkButtonRecordingVisual(false);
       if (recordedCues.length > 0) {
         syncStatus.textContent = `Saved ${recordedCues.length} synced cues. Click Play Preview or export.`;
       }
@@ -1157,7 +1395,6 @@ Rules:
       const startSample = Math.floor(startSec * sampleRate);
       const endSample = Math.floor((startSec + analyzeSec) * sampleRate);
 
-      // ~100 energy windows per second (10ms hop)
       const hop = Math.max(1, Math.floor(sampleRate / 100));
       const energies = [];
       for (let i = startSample; i + hop < endSample; i += hop) {
@@ -1169,14 +1406,12 @@ Rules:
         energies.push(Math.sqrt(sum / hop));
       }
 
-      // Onset strength = positive energy flux
       const flux = new Float32Array(energies.length);
       for (let i = 1; i < energies.length; i++) {
         const diff = energies[i] - energies[i - 1];
         flux[i] = diff > 0 ? diff : 0;
       }
 
-      // Score candidate BPMs (65..175) via autocorrelation over onset flux
       const fps = sampleRate / hop;
       let bestBpm = 120;
       let bestScore = -1;
@@ -1186,7 +1421,6 @@ Rules:
         for (let i = lag; i < flux.length; i++) {
           score += flux[i] * flux[i - lag];
         }
-        // Slight preference for common 90-145 zone to avoid half/double-time errors
         const bias = (bpm >= 85 && bpm <= 150) ? 1.08 : 1.0;
         if (score * bias > bestScore) {
           bestScore = score * bias;
@@ -1207,7 +1441,7 @@ Rules:
         const bpm = await estimateBpmFromBuffer(buffer);
         bpmInput.value = bpm;
         saveWorkspace();
-        syncStatus.textContent = `Detected ~${bpm} BPM! Adjust Offset (sec) if your beat drops later in the song.`;
+        syncStatus.textContent = `Detected ~${bpm} BPM! Adjust Offset (sec) if your beat drops later in the track.`;
         refresh();
       } catch (err) {
         syncStatus.textContent = `BPM detection failed: ${err.message}`;
@@ -1230,7 +1464,7 @@ Rules:
       audioExtrasRow.classList.remove('hidden');
       recordSyncBtn.disabled = false;
       recordedCues = [];
-      syncStatus.textContent = `Loaded "${file.name}". Click Detect BPM, or Record Sync + Spacebar.`;
+      syncStatus.textContent = `Loaded "${file.name}". Tap Detect BPM, or Record Sync + Mark Cue.`;
       refresh();
     });
 
@@ -1245,9 +1479,9 @@ Rules:
       audioPlayer.currentTime = 0;
       audioPlayer.play().catch(() => {});
       recordSyncBtn.textContent = 'Finish Sync';
-      markTapBtn.disabled = false;
-      syncStatus.textContent = `Listening... Tap on cue 1: "${items[0].text}"`;
-      triggerWordAnimation('TAP CUE', 'REC 0.00s', true);
+      setMarkButtonRecordingVisual(true, 0, items.length);
+      syncStatus.textContent = `Listening... Tap Mark Cue (or Space) on cue 1: "${items[0].text}"`;
+      triggerWordAnimation(formatCueText('TAP CUE'), 'REC 0.00s', true);
     });
 
     markTapBtn.addEventListener('click', recordCueMark);
@@ -1294,9 +1528,9 @@ Rules:
       }
     });
 
-    // === 9:16 Video Export (.WEBM) via Offscreen Canvas + MediaRecorder ===
+    // === 9:16 Video Export (.MP4 on Safari/iOS, .WEBM on Chrome/Firefox) ===
     function wrapCanvasText(ctx, text, maxWidth) {
-      const words = text.toUpperCase().split(/\s+/).filter(Boolean);
+      const words = text.split(/\s+/).filter(Boolean);
       const lines = [];
       let current = '';
       for (const word of words) {
@@ -1312,39 +1546,52 @@ Rules:
       return lines.length ? lines : [''];
     }
 
-    function drawVideoFrame(ctx, w, h, theme, activeCue, elapsed) {
+    function getCanvasFontString(fontPreset, fontSize) {
+      switch (fontPreset) {
+        case 'display': return `900 ${fontSize}px Impact, "Arial Narrow", system-ui, sans-serif`;
+        case 'serif':   return `700 ${fontSize}px Georgia, "Times New Roman", serif`;
+        case 'mono':    return `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+        default:        return `900 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
+      }
+    }
+
+    function drawVideoFrame(ctx, w, h, theme, fontPreset, animPreset, activeCue, elapsed) {
       ctx.clearRect(0, 0, w, h);
 
-      // Background matching stage themes
-      const grad = ctx.createRadialGradient(
-        theme === 'violet' ? w * 0.25 : w * 0.5,
-        theme === 'violet' ? h * 0.25 : h * 0.42,
-        20,
-        w * 0.5,
-        h * 0.5,
-        h * 0.72
-      );
-      if (theme === 'light') {
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.68, '#eef2ff');
-        grad.addColorStop(1, '#e2e8f0');
-      } else if (theme === 'violet') {
-        grad.addColorStop(0, '#7c3aed');
-        grad.addColorStop(0.55, '#1c1038');
-        grad.addColorStop(1, '#9d174d');
+      if (theme === 'green') {
+        // Pure flat chroma key green — no grid or purple pulse so keying is spotless
+        ctx.fillStyle = '#00ff00';
+        ctx.fillRect(0, 0, w, h);
       } else {
-        grad.addColorStop(0, '#2e1b5b');
-        grad.addColorStop(0.55, '#141428');
-        grad.addColorStop(1, '#0b0d18');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+        const grad = ctx.createRadialGradient(
+          theme === 'violet' ? w * 0.25 : w * 0.5,
+          theme === 'violet' ? h * 0.25 : h * 0.42,
+          20,
+          w * 0.5,
+          h * 0.5,
+          h * 0.72
+        );
+        if (theme === 'light') {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.68, '#eef2ff');
+          grad.addColorStop(1, '#e2e8f0');
+        } else if (theme === 'violet') {
+          grad.addColorStop(0, '#7c3aed');
+          grad.addColorStop(0.55, '#1c1038');
+          grad.addColorStop(1, '#9d174d');
+        } else {
+          grad.addColorStop(0, '#2e1b5b');
+          grad.addColorStop(0.55, '#141428');
+          grad.addColorStop(1, '#0b0d18');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
 
-      // Subtle studio dot grid
-      ctx.fillStyle = theme === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)';
-      for (let gx = 24; gx < w; gx += 36) {
-        for (let gy = 24; gy < h; gy += 36) {
-          ctx.fillRect(gx, gy, 2, 2);
+        ctx.fillStyle = theme === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)';
+        for (let gx = 24; gx < w; gx += 36) {
+          for (let gy = 24; gy < h; gy += 36) {
+            ctx.fillRect(gx, gy, 2, 2);
+          }
         }
       }
 
@@ -1352,29 +1599,39 @@ Rules:
 
       const cueAge = Math.max(0, elapsed - activeCue.start);
 
-      // Beat pulse glow ring
-      if (cueAge < 0.36) {
+      if (theme !== 'green' && cueAge < 0.36) {
         const pulseAlpha = (1 - cueAge / 0.36) * 0.35;
         ctx.strokeStyle = `rgba(168, 85, 247, ${pulseAlpha})`;
         ctx.lineWidth = 14 * (1 - cueAge / 0.36) + 2;
         ctx.strokeRect(10, 10, w - 20, h - 20);
       }
 
-      // PopIn kinetic easing (0..0.24s)
-      const p = Math.min(1, cueAge / 0.24);
       let scale = 1;
       let offsetY = 0;
       let alpha = 1;
-      if (p < 0.6) {
-        const t = p / 0.6;
-        scale = 0.76 + (1.06 - 0.76) * t;
-        offsetY = 28 + (-4 - 28) * t;
-        alpha = t;
+
+      if (animPreset === 'slide') {
+        const p = Math.min(1, cueAge / 0.22);
+        const ease = 1 - Math.pow(1 - p, 3);
+        offsetY = 48 * (1 - ease);
+        alpha = ease;
+      } else if (animPreset === 'fade') {
+        const p = Math.min(1, cueAge / 0.20);
+        scale = 0.95 + 0.05 * p;
+        alpha = p;
       } else {
-        const t = (p - 0.6) / 0.4;
-        scale = 1.06 + (1.0 - 1.06) * t;
-        offsetY = -4 + (0 - -4) * t;
-        alpha = 1;
+        const p = Math.min(1, cueAge / 0.24);
+        if (p < 0.6) {
+          const t = p / 0.6;
+          scale = 0.76 + (1.06 - 0.76) * t;
+          offsetY = 28 + (-4 - 28) * t;
+          alpha = t;
+        } else {
+          const t = (p - 0.6) / 0.4;
+          scale = 1.06 + (1.0 - 1.06) * t;
+          offsetY = -4 * (1 - t);
+          alpha = 1;
+        }
       }
 
       ctx.save();
@@ -1383,32 +1640,37 @@ Rules:
       ctx.scale(scale, scale);
 
       let fontSize = 74;
-      ctx.font = `900 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.font = getCanvasFontString(fontPreset, fontSize);
       const maxTextWidth = w - 120;
 
-      // Shrink font slightly if single long word exceeds width
-      const upperWords = activeCue.text.toUpperCase().split(/\s+/);
-      for (const uw of upperWords) {
-        while (fontSize > 38 && ctx.measureText(uw).width > maxTextWidth) {
+      const words = activeCue.text.split(/\s+/);
+      for (const word of words) {
+        while (fontSize > 36 && ctx.measureText(word).width > maxTextWidth) {
           fontSize -= 4;
-          ctx.font = `900 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.font = getCanvasFontString(fontPreset, fontSize);
         }
       }
 
       const lines = wrapCanvasText(ctx, activeCue.text, maxTextWidth);
-      const lineHeight = fontSize * 1.12;
+      const lineHeight = fontSize * 1.14;
       const totalH = lines.length * lineHeight;
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = theme === 'light' ? '#09090b' : '#ffffff';
-      if (theme !== 'light') {
+
+      if (theme === 'green') {
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = Math.max(6, fontSize * 0.12);
+      } else if (theme !== 'light') {
         ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
         ctx.shadowBlur = 18;
       }
 
       lines.forEach((line, idx) => {
         const y = -totalH / 2 + lineHeight * (idx + 0.5);
+        if (theme === 'green') ctx.strokeText(line, 0, y);
         ctx.fillText(line, 0, y);
       });
       ctx.restore();
@@ -1420,22 +1682,10 @@ Rules:
         return;
       }
       const timeline = getTimeline();
-      if (!timeline.length) return;
-      if (typeof MediaRecorder === 'undefined') {
-        videoExportStatus.textContent = 'Video export is not supported in this browser.';
-        videoExportStatus.classList.remove('hidden');
-        return;
-      }
+      if (!timeline.length || !videoFormat.supported) return;
 
       stopPreview();
       if (isRecording) finishRecording(false);
-
-      const mimeCandidates = [
-        'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=vp8,opus',
-        'video/webm'
-      ];
-      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
 
       isExportingVideo = true;
       exportVideoBtn.textContent = 'Cancel Video Export...';
@@ -1448,26 +1698,30 @@ Rules:
       const ctx2d = canvas.getContext('2d');
       const totalDur = timeline[timeline.length - 1].end;
       const theme = styleSelect.value;
+      const fontPreset = fontSelect.value;
+      const animPreset = animSelect.value;
 
       let audioSource = null;
+      let silentGain = null;
       let exportRaf = null;
       let recorder = null;
       let aborted = false;
 
       const cleanup = () => {
         if (exportRaf) cancelAnimationFrame(exportRaf);
-        if (audioSource) { try { audioSource.stop(); } catch {} }
+        if (audioSource) { try { audioSource.stop(); audioSource.disconnect(); } catch {} }
+        if (silentGain) { try { silentGain.disconnect(); } catch {} }
         isExportingVideo = false;
         cancelVideoExport = null;
-        exportVideoBtn.textContent = 'Export 9:16 Video (.WEBM)';
+        exportVideoBtn.textContent = defaultExportBtnLabel;
         refresh();
       };
 
       try {
+        const actx = getAudioContext();
         const canvasStream = canvas.captureStream(30);
         const tracks = [...canvasStream.getVideoTracks()];
 
-        const actx = getAudioContext();
         if (actx && uploadedAudioFile) {
           const decoded = await getDecodedAudioBuffer();
           if (decoded) {
@@ -1475,15 +1729,25 @@ Rules:
             audioSource = actx.createBufferSource();
             audioSource.buffer = decoded;
             audioSource.connect(dest);
+
+            // Keep WebKit/Safari audio graph ticking cleanly without double playback
+            silentGain = actx.createGain();
+            silentGain.gain.value = 0;
+            audioSource.connect(silentGain);
+            silentGain.connect(actx.destination);
+
             tracks.push(...dest.stream.getAudioTracks());
           }
         }
 
         const combinedStream = new MediaStream(tracks);
         const chunks = [];
-        recorder = mimeType
-          ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 4_000_000 })
+        recorder = videoFormat.mimeType
+          ? new MediaRecorder(combinedStream, { mimeType: videoFormat.mimeType, videoBitsPerSecond: 4_000_000 })
           : new MediaRecorder(combinedStream);
+
+        const actualMime = recorder.mimeType || videoFormat.mimeType || `video/${videoFormat.ext}`;
+        const actualExt = actualMime.toLowerCase().includes('mp4') ? 'mp4' : 'webm';
 
         recorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) chunks.push(ev.data);
@@ -1513,9 +1777,9 @@ Rules:
             if (aborted) { resolve(); return; }
             const elapsed = (now - t0) / 1000;
             const activeCue = timeline.find(c => elapsed >= c.start && elapsed < c.end) || null;
-            drawVideoFrame(ctx2d, canvas.width, canvas.height, theme, activeCue, elapsed);
+            drawVideoFrame(ctx2d, canvas.width, canvas.height, theme, fontPreset, animPreset, activeCue, elapsed);
             const pct = Math.min(100, Math.round((elapsed / totalDur) * 100));
-            videoExportStatus.textContent = `Rendering 9:16 video in real time... ${pct}%`;
+            videoExportStatus.textContent = `Rendering 9:16 .${actualExt.toUpperCase()}... ${pct}%`;
 
             if (elapsed >= totalDur) {
               resolve();
@@ -1530,14 +1794,14 @@ Rules:
         if (recorder.state !== 'inactive') recorder.stop();
         await stoppedPromise;
 
-        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const blob = new Blob(chunks, { type: actualMime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'beatsync-reel.webm';
+        a.download = `beatsync-reel.${actualExt}`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        videoExportStatus.textContent = 'Exported beatsync-reel.webm!';
+        videoExportStatus.textContent = `Exported beatsync-reel.${actualExt}!`;
       } catch (err) {
         if (!aborted) {
           videoExportStatus.textContent = `Video export failed: ${err.message}`;
@@ -1549,7 +1813,7 @@ Rules:
 
     exportVideoBtn.addEventListener('click', exportVideo);
 
-    // === Text Exports ===
+    // === Text Exports & SRT Box Toggle ===
     exportSrtBtn.addEventListener('click', () => downloadFile(generateSrt(), 'beatsync-captions.srt', 'application/x-subrip'));
     exportVttBtn.addEventListener('click', () => downloadFile(generateVtt(), 'beatsync-captions.vtt', 'text/vtt;charset=utf-8'));
     exportJsonBtn.addEventListener('click', () => downloadFile(generateJson(), 'beatsync-timeline.json', 'application/json;charset=utf-8'));
@@ -1564,6 +1828,15 @@ Rules:
       } catch {
         copySrtBtn.textContent = 'Select & Copy';
       }
+    });
+
+    let srtExpanded = false;
+    toggleSrtHeightBtn.addEventListener('click', () => {
+      srtExpanded = !srtExpanded;
+      srtOutput.classList.toggle('max-h-48', !srtExpanded);
+      srtOutput.classList.toggle('sm:max-h-60', !srtExpanded);
+      srtOutput.classList.toggle('max-h-[32rem]', srtExpanded);
+      toggleSrtHeightBtn.textContent = srtExpanded ? 'Collapse' : 'Expand';
     });
 
     // === Pro & UPI Modal ===
@@ -1599,7 +1872,7 @@ Rules:
       refresh();
     });
 
-    [bpmInput, beatsPerCue, styleSelect, splitMode, audioOffsetInput].forEach(el => {
+    [bpmInput, beatsPerCue, splitMode, styleSelect, fontSelect, animSelect, caseSelect, aiCountSelect, audioOffsetInput].forEach(el => {
       el.addEventListener('input', () => {
         saveWorkspace();
         refresh();
